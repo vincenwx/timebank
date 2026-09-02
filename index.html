@@ -703,49 +703,13 @@ function restoreTimer() {
   try { s = JSON.parse(localStorage.getItem(TIMER_KEY)); } catch(e) {}
   if (!s || !s.timerPlanMs) return;
 
-  timerPlanMs = s.timerPlanMs;
-  timerElapsed = s.timerElapsed || 0;
-  document.getElementById('planMinutes').value = Math.round(timerPlanMs / 60000);
-  document.getElementById('timerNote').value = s.note || '';
-
-  var elapsed = timerElapsed + (s.timerState === 'running' ? Date.now() - s.timerStartTime : 0);
-
-  if (s.timerState === 'running' && elapsed >= timerPlanMs) {
-    // 离开期间时间到：按已耗尽处理
-    timerState = 'idle';
-    timerElapsed = timerPlanMs;
-    localStorage.removeItem(TIMER_KEY);
-    resetTimerUI();
-    document.getElementById('planMinutes').value = '';
-    document.getElementById('timerDisplay').textContent = '00:00';
-    document.getElementById('progressFill').style.width = '100%';
-    document.getElementById('timerHint').textContent = '时间到！计划已完成';
+  // 冷启动一律清零遗留计时，不续上次的倒计时
+  localStorage.removeItem(TIMER_KEY);
+  var elapsed = (s.timerElapsed || 0) + (s.timerState === 'running' ? Date.now() - s.timerStartTime : 0);
+  if (s.timerState === 'running' && elapsed >= s.timerPlanMs) {
+    // 离开期间时间到：提醒一声（界面保持清零状态）
     showModal('⏰', '时间到！', '计划时间已经结束啦。<br>下次提前完成记得点「存入」哦！', false);
-    return;
   }
-
-  if (s.timerState === 'running') {
-    timerStartTime = s.timerStartTime;
-    timerState = 'running';
-    timerInterval = setInterval(tickTimer, 1000);
-    document.getElementById('btnStart').textContent = '继续';
-    document.getElementById('btnStart').disabled = true;
-    document.getElementById('btnPause').disabled = false;
-    document.getElementById('btnFinish').disabled = false;
-    document.getElementById('planMinutes').disabled = true;
-    document.getElementById('panel-timer').classList.add('timer-running');
-    document.getElementById('timerHint').textContent = '计时进行中…';
-    requestWakeLock();
-  } else if (s.timerState === 'paused') {
-    timerState = 'paused';
-    document.getElementById('btnStart').textContent = '继续';
-    document.getElementById('btnStart').disabled = false;
-    document.getElementById('btnPause').disabled = true;
-    document.getElementById('btnFinish').disabled = false;
-    document.getElementById('planMinutes').disabled = true;
-    document.getElementById('timerHint').textContent = '已暂停，点「继续」接着计时';
-  }
-  updateTimerUI();
 }
 
 /* 时间片点击累加：在现有值上叠加，手动输入可直接覆盖；输入框禁用（计时中）时不响应 */
