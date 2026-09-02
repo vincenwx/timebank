@@ -716,6 +716,7 @@ function restoreTimer() {
     timerElapsed = timerPlanMs;
     localStorage.removeItem(TIMER_KEY);
     resetTimerUI();
+    document.getElementById('planMinutes').value = '';
     document.getElementById('timerDisplay').textContent = '00:00';
     document.getElementById('progressFill').style.width = '100%';
     document.getElementById('timerHint').textContent = '时间到！计划已完成';
@@ -829,6 +830,7 @@ function updateTimerUI() {
     localStorage.removeItem(TIMER_KEY);
     releaseWakeLock();
     resetTimerUI();
+    document.getElementById('planMinutes').value = '';
     document.getElementById('timerHint').textContent = '时间到！计划已完成';
     document.getElementById('timerDisplay').textContent = '00:00';
     document.getElementById('progressFill').style.width = '100%';
@@ -872,6 +874,7 @@ function finishTimer() {
   resetTimerUI();
   document.getElementById('panel-timer').classList.remove('timer-running');
   document.getElementById('timerNote').value = '';
+  document.getElementById('planMinutes').value = '';
 }
 
 function resetTimerUI() {
