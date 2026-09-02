@@ -4,11 +4,18 @@
 
 线上地址：**https://vincenwx.github.io/timebank/**
 
+## 本仓库的三个页面
+
+- `/`（`index.html`）— 时间银行本体
+- `/schedule.html` — 儿童日程 CHECK LIST（早晨任务打卡，iPhone 适配版）
+- `/desktop.html` — **儿童虚拟桌面**（推荐入口）：仿 iOS 主屏，把上面两个 App 收进一个壳里；家长中心用 4 位 PIN 守护（首次打开先设 PIN），可给时间银行充值/扣减、改 PIN、重置数据。配合 iOS「引导式访问」使用 = 完整儿童模式
+
 ## iPhone 安装（一次性）
 
-1. Safari 打开上面的网址
-2. 分享 →「添加到主屏幕」
-3. 之后从主屏幕图标进入，即全屏 App（无地址栏、计时中屏幕常亮、到点响铃）
+1. Safari 打开 `https://vincenwx.github.io/timebank/desktop.html`
+2. 分享 →「添加到主屏幕」（图标名「儿童桌面」）
+3. 首次打开由家长设置 4 位 PIN，之后交给孩子使用
+4. 开启引导式访问锁定：设置 → 辅助功能 → 引导式访问 → 打开并设密码；在儿童桌面 App 里三连击侧边键 → 开始。之后孩子无法退出 App，家长三连击 + 输密码解除
 
 > 不要长按删除图标重装——数据存在 App 容器里，会一起丢掉。
 
@@ -35,5 +42,8 @@ git add index.html && git commit -m "..." && git push
 
 ## 文件
 
-- `index.html` — 全部界面样式与逻辑（单文件应用）
-- `apple-touch-icon.png` — 主屏幕图标（180×180）
+- `index.html` — 时间银行（单文件应用，全部界面样式与逻辑）
+- `schedule.html` — 儿童日程 CHECK LIST（`儿童日程管理 V24.html` 的部署副本；Tailwind/FontAwesome 走 CDN，需联网）
+- `desktop.html` — 儿童虚拟桌面（iframe 承载上面两个 App，同源共享 localStorage；PIN 存 SHA-256 散列，键 `kidsDesktopPinHash`）
+- `apple-touch-icon.png` — 时间银行主屏幕图标（180×180）
+- `schedule-icon.png` / `desktop-icon.png` / `icon-timebank.png` / `wallpaper.png` — 日程图标 / 桌面图标 / 桌面内时间银行图标 / 桌面壁纸
