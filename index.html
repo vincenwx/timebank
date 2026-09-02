@@ -314,6 +314,8 @@ h1 {
   transition: border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1), color 0.3s cubic-bezier(0.32, 0.72, 0, 1), transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .quick-btn:active { border-color: #14b8a6; color: #0d9488; transform: scale(0.94); }
+.quick-btn.quick-clear { color: #e11d48; border-color: #fecdd3; background: #fff5f6; }
+.quick-btn.quick-clear:active { border-color: #e11d48; color: #be123c; }
 
 .note-input {
   width: 100%;
@@ -420,6 +422,7 @@ h1 {
         <button class="quick-btn" onclick="setPlan(45)">45分钟</button>
         <button class="quick-btn" onclick="setPlan(60)">60分钟</button>
         <button class="quick-btn" onclick="setPlan(90)">90分钟</button>
+        <button class="quick-btn quick-clear" onclick="clearMinutes('planMinutes')">清零</button>
       </div>
       <input class="note-input" id="timerNote" placeholder="在做什么？（可选）">
       <div class="timer-display" id="timerDisplay">00:00</div>
@@ -448,6 +451,7 @@ h1 {
         <button class="quick-btn" onclick="setWithdraw(20)">20分钟</button>
         <button class="quick-btn" onclick="setWithdraw(30)">30分钟</button>
         <button class="quick-btn" onclick="setWithdraw(60)">60分钟</button>
+        <button class="quick-btn quick-clear" onclick="clearMinutes('withdrawMinutes')">清零</button>
       </div>
       <input class="note-input" id="withdrawNote" placeholder="用来做什么？（可选）">
       <div class="btn-row">
@@ -743,12 +747,19 @@ function restoreTimer() {
   updateTimerUI();
 }
 
-/* 时间片点击累加：在现有值上叠加，手动输入可直接覆盖 */
+/* 时间片点击累加：在现有值上叠加，手动输入可直接覆盖；输入框禁用（计时中）时不响应 */
 function addMinutes(id, min) {
   var el = document.getElementById(id);
+  if (el.disabled) return;
   var v = (parseInt(el.value, 10) || 0) + min;
   if (v > MAX_MINUTES) v = MAX_MINUTES;
   el.value = v;
+}
+
+function clearMinutes(id) {
+  var el = document.getElementById(id);
+  if (el.disabled) return;
+  el.value = '';
 }
 
 function setPlan(min) {
