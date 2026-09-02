@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="儿童桌面">
+<meta name="theme-color" content="#67b8e0">
+<link rel="apple-touch-icon" href="desktop-icon.png">
+<title>儿童桌面</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  color: #1e293b;
+}
+
+/* ---------- 视图通用 ---------- */
+.view {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+}
+.view.active { display: flex; }
+
+/* ---------- 桌面 ---------- */
+#view-desktop {
+  background: url('wallpaper.png') center/cover no-repeat, linear-gradient(180deg, #a8e6d9, #5aa9e6);
+}
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px 10px;
+  padding: calc(20px + env(safe-area-inset-top)) 22px 0;
+}
+.app-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.app-icon:active { transform: scale(1.12); }
+.app-icon img, .app-icon .icon-tile {
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  box-shadow: 0 6px 16px rgba(15, 60, 80, 0.25);
+}
+.icon-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #64748b, #334155);
+}
+.icon-tile svg { width: 34px; height: 34px; }
+.app-icon span {
+  font-size: 12px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(15, 60, 80, 0.6);
+  letter-spacing: 0.02em;
+}
+.dock {
+  margin: auto 14px calc(10px + env(safe-area-inset-bottom));
+  height: 80px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* ---------- App 窗口（iframe + 顶部返回条） ---------- */
+#view-app {
+  background: #f2f7f5;
+  transform: translateY(100%);
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  z-index: 40;
+}
+#view-app.open { transform: translateY(0); }
+#view-app.active { display: flex; }
+.app-chrome {
+  flex-shrink: 0;
+  padding-top: env(safe-area-inset-top);
+  height: calc(44px + env(safe-area-inset-top));
+  background: rgba(248, 250, 250, 0.88);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(15, 60, 80, 0.08);
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.back-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  background: transparent;
+  color: #0d9488;
+  font-size: 17px;
+  cursor: pointer;
+}
+.back-btn .chev { font-size: 26px; line-height: 1; margin-top: -2px; }
+.app-chrome-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+.app-chrome-title img { width: 20px; height: 20px; border-radius: 5px; }
+.app-frame {
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  width: 100%;
+  display: block;
+  background: #f2f7f5;
+}
+
+/* ---------- PIN 键盘（设置/解锁/改密码共用） ---------- */
+#view-pin {
+  background: url('wallpaper.png') center/cover no-repeat, linear-gradient(180deg, #a8e6d9, #5aa9e6);
+  z-index: 60;
+  align-items: center;
+  justify-content: center;
+}
+.pin-panel {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+}
+.pin-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(15, 60, 80, 0.5);
+  margin-bottom: 6px;
+}
+.pin-sub {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 3px rgba(15, 60, 80, 0.5);
+  margin-bottom: 26px;
+  text-align: center;
+  line-height: 1.5;
+}
+.pin-dots { display: flex; gap: 18px; margin-bottom: 34px; }
+.pin-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  transition: background 0.15s;
+}
+.pin-dot.filled { background: #ffffff; }
+.pin-error {
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  color: #ffe4e6;
+  text-shadow: 0 1px 3px rgba(120, 20, 30, 0.5);
+  margin-bottom: 8px;
+}
+.pin-error.shake { animation: shake 0.4s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 74px);
+  gap: 14px;
+}
+.key {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.32);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 1.7rem;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(15, 60, 80, 0.3);
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s;
+}
+.key:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.55); }
+.key.key-fn {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 0.95rem;
+}
+
+/* ---------- 家长中心 ---------- */
+#view-parent {
+  background: #f2f7f5;
+  z-index: 50;
+}
+.parent-nav {
+  flex-shrink: 0;
+  padding-top: env(safe-area-inset-top);
+  height: calc(44px + env(safe-area-inset-top));
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid #e2ecea;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.parent-nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  font-weight: 700;
+}
+.parent-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+.balance-hero {
+  background: #ffffff;
+  border: 1px solid #e2ecea;
+  border-radius: 20px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(20, 184, 166, 0.08);
+}
+.balance-hero .lbl { font-size: 0.8rem; color: #7c9490; letter-spacing: 0.15em; margin-bottom: 2px; }
+.balance-hero .val { font-size: 2.2rem; font-weight: 800; color: #0d9488; font-variant-numeric: tabular-nums; }
+.balance-hero .unit { font-size: 0.9rem; color: #7c9490; margin-left: 4px; }
+.section-label {
+  font-size: 0.78rem;
+  color: #8aa5a0;
+  letter-spacing: 0.12em;
+  margin: 14px 4px 8px;
+}
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  flex: 1;
+  min-width: 64px;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid #dbe7e4;
+  background: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s;
+  font-variant-numeric: tabular-nums;
+}
+.chip:active { transform: scale(0.94); }
+.chip.plus { color: #0d9488; }
+.chip.minus { color: #d97706; }
+.cell-list {
+  background: #ffffff;
+  border: 1px solid #e2ecea;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.cell {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: none;
+  border-bottom: 1px solid #eef4f2;
+  background: #ffffff;
+  font-size: 0.98rem;
+  color: #1e293b;
+  cursor: pointer;
+  text-align: left;
+}
+.cell:last-child { border-bottom: none; }
+.cell .arrow { color: #b6c8c4; font-size: 1.1rem; }
+.cell.danger { color: #e11d48; }
+.risk-note {
+  font-size: 0.78rem;
+  color: #9db3af;
+  line-height: 1.6;
+  margin: 10px 6px 0;
+}
+
+/* ---------- 提示 Toast ---------- */
+#toast {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: rgba(30, 41, 59, 0.92);
+  color: #ffffff;
+  font-size: 0.9rem;
+  padding: 10px 20px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 200;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- 确认弹窗 ---------- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 41, 59, 0.4);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  z-index: 150;
+  justify-content: center;
+  align-items: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 26px 24px;
+  max-width: 320px;
+  width: 86%;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(15, 60, 80, 0.2);
+}
+.modal-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+.modal-msg { font-size: 0.92rem; color: #64748b; line-height: 1.6; margin-bottom: 20px; }
+.modal-btns { display: flex; gap: 10px; }
+.modal-btn {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 999px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.modal-btn:active { transform: scale(0.94); }
+.modal-btn.ghost { background: #e7efed; color: #475569; }
+.modal-btn.danger { background: #e11d48; color: #ffffff; }
+</style>
+</head>
+<body>
+
+<!-- 桌面 -->
+<div class="view" id="view-desktop">
+  <div class="icon-grid">
+    <div class="app-icon" data-app="timebank">
+      <img src="icon-timebank.png" alt="时间银行">
+      <span>时间银行</span>
+    </div>
+    <div class="app-icon" data-app="schedule">
+      <img src="schedule-icon.png" alt="日程">
+      <span>日程清单</span>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="app-icon" id="icon-parent">
+      <div class="icon-tile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <span>家长中心</span>
+    </div>
+  </div>
+</div>
+
+<!-- App 窗口 -->
+<div class="view" id="view-app">
+  <div class="app-chrome">
+    <button class="back-btn" id="btn-back-desktop"><span class="chev">‹</span>桌面</button>
+    <div class="app-chrome-title"><img id="chrome-icon" src="apple-touch-icon.png" alt=""><span id="chrome-title">时间银行</span></div>
+  </div>
+  <iframe class="app-frame" id="app-frame" title="app"></iframe>
+</div>
+
+<!-- PIN 键盘 -->
+<div class="view" id="view-pin">
+  <div class="pin-panel">
+    <div class="pin-title" id="pin-title">设置密码</div>
+    <div class="pin-sub" id="pin-sub"></div>
+    <div class="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-error" id="pin-error"></div>
+    <div class="keypad" id="keypad">
+      <button class="key" data-digit="1">1</button>
+      <button class="key" data-digit="2">2</button>
+      <button class="key" data-digit="3">3</button>
+      <button class="key" data-digit="4">4</button>
+      <button class="key" data-digit="5">5</button>
+      <button class="key" data-digit="6">6</button>
+      <button class="key" data-digit="7">7</button>
+      <button class="key" data-digit="8">8</button>
+      <button class="key" data-digit="9">9</button>
+      <button class="key key-fn" data-fn="cancel" id="key-cancel">取消</button>
+      <button class="key" data-digit="0">0</button>
+      <button class="key key-fn" data-fn="del">删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 家长中心 -->
+<div class="view" id="view-parent">
+  <div class="parent-nav">
+    <button class="back-btn" id="btn-back-parent"><span class="chev">‹</span>桌面</button>
+    <div class="parent-nav-title">家长中心</div>
+  </div>
+  <div class="parent-body">
+    <div class="balance-hero">
+      <div class="lbl">时间银行余额</div>
+      <div><span class="val" id="parent-balance">0</span><span class="unit">分钟</span></div>
+    </div>
+
+    <div class="section-label">充值时间（奖励孩子）</div>
+    <div class="chip-row">
+      <button class="chip plus" data-op="deposit" data-min="5">+5</button>
+      <button class="chip plus" data-op="deposit" data-min="10">+10</button>
+      <button class="chip plus" data-op="deposit" data-min="20">+20</button>
+      <button class="chip plus" data-op="deposit" data-min="30">+30</button>
+    </div>
+
+    <div class="section-label">扣减时间</div>
+    <div class="chip-row">
+      <button class="chip minus" data-op="withdraw" data-min="5">-5</button>
+      <button class="chip minus" data-op="withdraw" data-min="10">-10</button>
+      <button class="chip minus" data-op="withdraw" data-min="20">-20</button>
+      <button class="chip minus" data-op="withdraw" data-min="30">-30</button>
+    </div>
+
+    <div class="section-label">安全</div>
+    <div class="cell-list">
+      <button class="cell" id="cell-change-pin">修改密码<span class="arrow">›</span></button>
+    </div>
+
+    <div class="section-label">数据</div>
+    <div class="cell-list">
+      <button class="cell danger" id="cell-reset">重置所有数据<span class="arrow">›</span></button>
+    </div>
+    <div class="risk-note">
+      忘记密码无法找回：只能在 iPhone「设置 → Safari（或主屏幕 App）」中清除本 App 的网站数据，届时时间银行余额、日程记录将全部清零，请牢记密码。
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-msg" id="modal-msg"></div>
+    <div class="modal-btns">
+      <button class="modal-btn ghost" id="modal-cancel">再想想</button>
+      <button class="modal-btn danger" id="modal-confirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   儿童桌面 v1
+   - 桌面壳 + iframe 承载两个 App（同源，共享本容器 localStorage）
+   - PIN 只守家长中心；真锁由 iOS 引导式访问承担
+   ============================================================ */
+var PIN_KEY = 'kidsDesktopPinHash';
+var TB_KEY = 'timeBank_v2';
+
+var APPS = {
+  timebank: { src: 'index.html',    title: '时间银行', icon: 'icon-timebank.png' },
+  schedule: { src: 'schedule.html', title: '日程清单', icon: 'schedule-icon.png' }
+};
+var loadedFrames = {}; // appKey -> true，iframe 一旦加载就不销毁，计时继续走
+
+var views = {
+  desktop: document.getElementById('view-desktop'),
+  app: document.getElementById('view-app'),
+  pin: document.getElementById('view-pin'),
+  parent: document.getElementById('view-parent')
+};
+
+function showView(name) {
+  Object.keys(views).forEach(function(k) {
+    views[k].classList.toggle('active', k === name);
+  });
+}
+
+/* ---------- 提示 Toast ---------- */
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.classList.remove('show'); }, 2200);
+}
+
+/* ---------- PIN 散列 ---------- */
+function hashPin(pin) {
+  if (window.crypto && crypto.subtle && window.TextEncoder) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin)).then(function(buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function(b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+    });
+  }
+  // 降级：djb2（老浏览器/非安全上下文）
+  var h = 5381;
+  for (var i = 0; i < pin.length; i++) h = ((h * 33) + pin.charCodeAt(i)) >>> 0;
+  return Promise.resolve('dj' + h);
+}
+function hasPin() {
+  return !!localStorage.getItem(PIN_KEY);
+}
+
+/* ---------- PIN 键盘状态机 ---------- */
+/* mode: setup1 | setup2 | unlock | changeOld | changeNew1 | changeNew2 */
+var pinMode = null;
+var pinBuffer = '';
+var pinTemp = '';
+
+var PIN_TEXT = {
+  setup1:    { title: '请家长设置密码', sub: '4 位数字，用于进入家长中心\n（锁定 iPhone 由系统「引导式访问」负责）' },
+  setup2:    { title: '再输入一次', sub: '确认密码' },
+  unlock:    { title: '家长验证', sub: '输入密码进入家长中心' },
+  changeOld: { title: '输入当前密码', sub: '验证身份' },
+  changeNew1:{ title: '设置新密码', sub: '4 位数字' },
+  changeNew2:{ title: '再输入一次', sub: '确认新密码' }
+};
+
+function openPin(mode) {
+  pinMode = mode;
+  pinBuffer = '';
+  var t = PIN_TEXT[mode];
+  document.getElementById('pin-title').textContent = t.title;
+  document.getElementById('pin-sub').textContent = t.sub;
+  document.getElementById('pin-error').textContent = '';
+  document.getElementById('key-cancel').style.visibility = (mode === 'unlock') ? 'visible' : 'hidden';
+  renderDots();
+  showView('pin');
+}
+
+function renderDots() {
+  var dots = document.querySelectorAll('.pin-dot');
+  dots.forEach(function(d, i) {
+    d.classList.toggle('filled', i < pinBuffer.length);
+  });
+}
+
+function pinError(msg) {
+  var el = document.getElementById('pin-error');
+  el.textContent = msg;
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+  pinBuffer = '';
+  renderDots();
+}
+
+document.getElementById('keypad').addEventListener('click', function(e) {
+  var btn = e.target.closest('.key');
+  if (!btn) return;
+  if (btn.dataset.fn === 'del') {
+    pinBuffer = pinBuffer.slice(0, -1);
+    renderDots();
+    return;
+  }
+  if (btn.dataset.fn === 'cancel') {
+    showView('desktop');
+    return;
+  }
+  if (btn.dataset.digit == null) return;
+  if (pinBuffer.length >= 4) return;
+  pinBuffer += btn.dataset.digit;
+  renderDots();
+  if (pinBuffer.length === 4) {
+    setTimeout(handlePinComplete, 120);
+  }
+});
+
+function handlePinComplete() {
+  var entered = pinBuffer;
+  switch (pinMode) {
+    case 'setup1':
+      pinTemp = entered;
+      pinBuffer = '';
+      openPin('setup2');
+      break;
+    case 'setup2':
+      if (entered !== pinTemp) {
+        pinError('两次输入不一致，请重新设置');
+        setTimeout(function() { openPin('setup1'); }, 700);
+        return;
+      }
+      hashPin(entered).then(function(h) {
+        localStorage.setItem(PIN_KEY, h);
+        toast('密码设置完成');
+        showView('desktop');
+      });
+      break;
+    case 'unlock':
+    case 'changeOld':
+      hashPin(entered).then(function(h) {
+        if (h !== localStorage.getItem(PIN_KEY)) {
+          pinError('密码不对，再试一次');
+          return;
+        }
+        if (pinMode === 'unlock') {
+          openParent();
+        } else {
+          pinBuffer = '';
+          openPin('changeNew1');
+        }
+      });
+      break;
+    case 'changeNew1':
+      pinTemp = entered;
+      pinBuffer = '';
+      openPin('changeNew2');
+      break;
+    case 'changeNew2':
+      if (entered !== pinTemp) {
+        pinError('两次输入不一致，请重新设置');
+        setTimeout(function() { openPin('changeNew1'); }, 700);
+        return;
+      }
+      hashPin(entered).then(function(h) {
+        localStorage.setItem(PIN_KEY, h);
+        toast('密码已修改');
+        openParent();
+      });
+      break;
+  }
+}
+
+/* ---------- App 打开/返回 ---------- */
+var currentApp = null;
+function openApp(key) {
+  var app = APPS[key];
+  currentApp = key;
+  document.getElementById('chrome-title').textContent = app.title;
+  document.getElementById('chrome-icon').src = app.icon;
+  var frame = document.getElementById('app-frame');
+  if (!loadedFrames[key]) {
+    frame.src = app.src;
+    loadedFrames[key] = true;
+  }
+  var v = views.app;
+  v.classList.add('active');
+  // 强制 reflow 后再加 open，确保滑入动画生效
+  void v.offsetWidth;
+  v.classList.add('open');
+}
+
+function closeApp() {
+  var v = views.app;
+  v.classList.remove('open');
+  setTimeout(function() {
+    v.classList.remove('active');
+    showView('desktop');
+  }, 380);
+  currentApp = null;
+}
+document.getElementById('btn-back-desktop').addEventListener('click', closeApp);
+
+document.querySelectorAll('.app-icon[data-app]').forEach(function(el) {
+  el.addEventListener('click', function() { openApp(el.dataset.app); });
+});
+
+/* 同一时刻只承载一个 iframe：切换 App 时把旧 key 标记卸载、换新 src */
+var frameAppKey = null;
+var origOpenApp = openApp;
+openApp = function(key) {
+  if (frameAppKey && frameAppKey !== key) {
+    loadedFrames[frameAppKey] = false;
+  }
+  frameAppKey = key;
+  origOpenApp(key);
+};
+
+/* ---------- 家长中心 ---------- */
+document.getElementById('icon-parent').addEventListener('click', function() {
+  openPin('unlock');
+});
+document.getElementById('btn-back-parent').addEventListener('click', function() {
+  showView('desktop');
+});
+
+function readBank() {
+  try {
+    var s = JSON.parse(localStorage.getItem(TB_KEY));
+    if (s && typeof s.balance === 'number') {
+      if (!Array.isArray(s.records)) s.records = [];
+      if (typeof s.maxLevel !== 'number') s.maxLevel = Math.floor(s.balance / 10);
+      return s;
+    }
+  } catch(e) {}
+  return null; // 未开户：时间银行 App 首次打开时会自行预存60
+}
+
+function writeBank(s) {
+  try { localStorage.setItem(TB_KEY, JSON.stringify(s)); } catch(e) {}
+  // 若时间银行 iframe 已加载，就地同步它的界面
+  try {
+    var w = document.getElementById('app-frame').contentWindow;
+    if (frameAppKey === 'timebank' && w && w.loadState) {
+      w.state = w.loadState();
+      w.updateBalanceUI();
+      w.renderHistory();
+    }
+  } catch(e) {}
+}
+
+function refreshParentBalance() {
+  var s = readBank();
+  if (!s) {
+    // 尚未开户：按开户规则先建账（预存60），保证家长中心显示与操作一致
+    s = { balance: 60, records: [{ type: 'deposit', minutes: 60, note: '开户赠送 🎁', time: Date.now() }], maxLevel: 6 };
+    writeBank(s);
+  }
+  document.getElementById('parent-balance').textContent = s.balance;
+}
+
+function openParent() {
+  refreshParentBalance();
+  showView('parent');
+}
+
+function parentOp(op, min) {
+  var s = readBank();
+  if (!s) {
+    // 还没开户：按开户规则建账（60 预存）后再操作
+    s = { balance: 60, records: [{ type: 'deposit', minutes: 60, note: '开户赠送 🎁', time: Date.now() }], maxLevel: 6 };
+  }
+  if (op === 'withdraw') {
+    if (min > s.balance) {
+      toast('余额不足，当前只有 ' + s.balance + ' 分钟');
+      return;
+    }
+    s.balance -= min;
+    s.records.unshift({ type: 'withdraw', minutes: min, note: '家长扣减', time: Date.now() });
+    toast('已扣减 ' + min + ' 分钟');
+  } else {
+    s.balance += min;
+    s.records.unshift({ type: 'deposit', minutes: min, note: '家长充值 💝', time: Date.now() });
+    // maxLevel 只升不降，避免孩子端重复弹里程碑
+    var lv = Math.floor(s.balance / 10);
+    if (lv > s.maxLevel) s.maxLevel = lv;
+    toast('已充值 ' + min + ' 分钟');
+  }
+  if (s.records.length > 200) s.records.length = 200;
+  writeBank(s);
+  refreshParentBalance();
+}
+
+document.querySelectorAll('.chip').forEach(function(el) {
+  el.addEventListener('click', function() {
+    parentOp(el.dataset.op, parseInt(el.dataset.min, 10));
+  });
+});
+
+document.getElementById('cell-change-pin').addEventListener('click', function() {
+  openPin('changeOld');
+});
+
+/* ---------- 重置所有数据 ---------- */
+document.getElementById('cell-reset').addEventListener('click', function() {
+  document.getElementById('modal-title').textContent = '重置所有数据？';
+  document.getElementById('modal-msg').textContent = '时间银行余额、全部记录、日程进度和密码都会被清除，恢复到第一次使用的状态。此操作无法撤销。';
+  document.getElementById('modal-overlay').classList.add('show');
+});
+document.getElementById('modal-cancel').addEventListener('click', function() {
+  document.getElementById('modal-overlay').classList.remove('show');
+});
+document.getElementById('modal-confirm').addEventListener('click', function() {
+  try { localStorage.clear(); } catch(e) {}
+  location.reload();
+});
+
+/* ---------- 启动 ---------- */
+if (hasPin()) {
+  showView('desktop');
+} else {
+  openPin('setup1');
+}
+</script>
+</body>
+</html>
