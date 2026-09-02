@@ -486,8 +486,8 @@ h1 {
 </div>
 
 <script>
-var STORAGE_KEY = 'timeBank';
-var TIMER_KEY = 'timeBankTimer';
+var STORAGE_KEY = 'timeBank_v2'; // v2：正式上线清零，预存60分钟
+var TIMER_KEY = 'timeBankTimer_v2';
 var MAX_MINUTES = 480;
 
 var state = loadState();
@@ -558,7 +558,12 @@ function loadState() {
       return s;
     }
   } catch(e) {}
-  return { balance: 0, records: [], maxLevel: 0 };
+  // 正式开户：预存 60 分钟启动资金
+  return {
+    balance: 60,
+    records: [{ type: 'deposit', minutes: 60, note: '开户赠送 🎁', time: Date.now() }],
+    maxLevel: 6
+  };
 }
 
 function saveState() {
