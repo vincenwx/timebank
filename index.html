@@ -404,15 +404,17 @@ h1 {
     <div class="panel active" id="panel-timer">
       <div class="input-row">
         <label>计划时长</label>
-        <input type="number" id="planMinutes" min="1" max="480" value="30" placeholder="分钟" inputmode="numeric" pattern="[0-9]*">
+        <input type="number" id="planMinutes" min="1" max="480" placeholder="分钟" inputmode="numeric" pattern="[0-9]*">
         <span style="color:#64748b">分钟</span>
       </div>
       <div class="quick-btns">
         <button class="quick-btn" onclick="setPlan(1)">1分钟</button>
+        <button class="quick-btn" onclick="setPlan(2)">2分钟</button>
         <button class="quick-btn" onclick="setPlan(3)">3分钟</button>
         <button class="quick-btn" onclick="setPlan(5)">5分钟</button>
         <button class="quick-btn" onclick="setPlan(10)">10分钟</button>
         <button class="quick-btn" onclick="setPlan(15)">15分钟</button>
+        <button class="quick-btn" onclick="setPlan(20)">20分钟</button>
         <button class="quick-btn" onclick="setPlan(25)">25分钟</button>
         <button class="quick-btn" onclick="setPlan(30)">30分钟</button>
         <button class="quick-btn" onclick="setPlan(45)">45分钟</button>
@@ -421,7 +423,7 @@ h1 {
       </div>
       <input class="note-input" id="timerNote" placeholder="在做什么？（可选）">
       <div class="timer-display" id="timerDisplay">00:00</div>
-      <div class="timer-hint" id="timerHint">设定计划时间，提前完成点「存入」省下时间</div>
+      <div class="timer-hint" id="timerHint">点时间片可累加，提前完成点「存入」省下时间</div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       <div class="btn-row">
         <button class="btn btn-primary" id="btnStart" onclick="startTimer()">开始</button>
@@ -438,10 +440,12 @@ h1 {
       </div>
       <div class="quick-btns">
         <button class="quick-btn" onclick="setWithdraw(1)">1分钟</button>
+        <button class="quick-btn" onclick="setWithdraw(2)">2分钟</button>
         <button class="quick-btn" onclick="setWithdraw(3)">3分钟</button>
         <button class="quick-btn" onclick="setWithdraw(5)">5分钟</button>
         <button class="quick-btn" onclick="setWithdraw(10)">10分钟</button>
         <button class="quick-btn" onclick="setWithdraw(15)">15分钟</button>
+        <button class="quick-btn" onclick="setWithdraw(20)">20分钟</button>
         <button class="quick-btn" onclick="setWithdraw(30)">30分钟</button>
         <button class="quick-btn" onclick="setWithdraw(60)">60分钟</button>
       </div>
@@ -630,23 +634,26 @@ function unlockAudio() {
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   } catch(e) {}
 }
-function playChime() {
+function playChime(times) {
   if (!audioCtx) return;
+  var reps = times || 1;
   try {
-    var notes = [523.25, 659.25, 783.99]; // C5 E5 G5
-    notes.forEach(function(freq, i) {
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      var t = audioCtx.currentTime + i * 0.15;
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.25, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.7);
-    });
+    for (var r = 0; r < reps; r++) {
+      var notes = [523.25, 659.25, 783.99]; // C5 E5 G5
+      notes.forEach(function(freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        var t = audioCtx.currentTime + r * 1.1 + i * 0.15;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.25, t + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.7);
+      });
+    }
   } catch(e) {}
 }
 
@@ -736,8 +743,16 @@ function restoreTimer() {
   updateTimerUI();
 }
 
+/* 时间片点击累加：在现有值上叠加，手动输入可直接覆盖 */
+function addMinutes(id, min) {
+  var el = document.getElementById(id);
+  var v = (parseInt(el.value, 10) || 0) + min;
+  if (v > MAX_MINUTES) v = MAX_MINUTES;
+  el.value = v;
+}
+
 function setPlan(min) {
-  document.getElementById('planMinutes').value = min;
+  addMinutes('planMinutes', min);
 }
 
 function startTimer() {
@@ -807,7 +822,7 @@ function updateTimerUI() {
     document.getElementById('timerDisplay').textContent = '00:00';
     document.getElementById('progressFill').style.width = '100%';
     document.getElementById('panel-timer').classList.remove('timer-running');
-    playChime();
+    playChime(3);
     showModal('⏰', '时间到！', '计划时间已经结束啦。<br>下次提前完成记得点「存入」哦！', false);
   }
 }
@@ -858,7 +873,7 @@ function resetTimerUI() {
 
 /* ---------- 支取 ---------- */
 function setWithdraw(min) {
-  document.getElementById('withdrawMinutes').value = min;
+  addMinutes('withdrawMinutes', min);
 }
 
 function doWithdraw() {
