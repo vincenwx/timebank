@@ -20,8 +20,9 @@ body {
   font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   background: #f2f7f5;
   color: #334155;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   overscroll-behavior-y: none;
 }
 /* 展示字体：中文用站酷快乐体（标题/按钮），数字用 Baloo 2（圆润几何） */
@@ -30,18 +31,25 @@ body {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .content {
-  padding: calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + env(safe-area-inset-top)) 16px calc(82px + env(safe-area-inset-bottom));
 }
 
 h1 {
   font-family: 'ZCOOL KuaiLe', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   text-align: center;
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   letter-spacing: 0.1em;
-  margin: 10px 0 18px;
+  margin: 2px 0 10px;
   background: linear-gradient(135deg, #14b8a6, #38bdf8);
   -webkit-background-clip: text;
   background-clip: text;
@@ -50,17 +58,19 @@ h1 {
 .balance-card {
   background: #ffffff;
   border: 1px solid #e2ecea;
-  border-radius: 24px;
-  padding: 24px 20px;
+  border-radius: 20px;
+  padding: 12px 20px;
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   box-shadow: 0 12px 32px rgba(20, 184, 166, 0.10), inset 0 1px 0 #ffffff;
+  flex-shrink: 0;
 }
-.balance-label { font-size: 0.85rem; color: #7c9490; margin-bottom: 4px; letter-spacing: 0.15em; }
+.balance-label { font-size: 0.8rem; color: #7c9490; margin-bottom: 2px; letter-spacing: 0.15em; }
 .balance-value {
   display: inline-block;
   font-family: 'Baloo 2', -apple-system, 'PingFang SC', sans-serif;
-  font-size: 3.1rem;
+  font-size: 2.5rem;
+  line-height: 1.15;
   font-weight: 800;
   color: #0d9488;
   font-variant-numeric: tabular-nums;
@@ -72,7 +82,7 @@ h1 {
   100% { transform: scale(1); }
 }
 .balance-unit { font-size: 0.9rem; color: #7c9490; margin-left: 4px; }
-.balance-sub { font-size: 0.8rem; color: #9db3af; margin-top: 8px; }
+.balance-sub { font-size: 0.78rem; color: #9db3af; margin-top: 2px; }
 
 /* 底部标签栏（iPhone 拇指可达） */
 .tabbar {
@@ -95,7 +105,7 @@ h1 {
 }
 .tab {
   flex: 1;
-  min-height: 52px;
+  min-height: 50px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -120,7 +130,14 @@ h1 {
 .tab.active .tab-icon { transform: scale(1.18); }
 
 .panel { display: none; }
-.panel.active { display: block; animation: rise 0.45s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.panel.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  animation: rise 0.45s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
@@ -129,17 +146,18 @@ h1 {
 .timer-display {
   font-family: 'Baloo 2', -apple-system, 'PingFang SC', sans-serif;
   text-align: center;
-  font-size: 4.2rem;
+  font-size: 3.4rem;
+  line-height: 1.1;
   font-weight: 800;
-  margin: 28px 0 8px;
+  margin: 10px 0 2px;
   font-variant-numeric: tabular-nums;
   color: #1e293b;
 }
 .timer-hint {
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: #8aa5a0;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   min-height: 1.2em;
 }
 .timer-running .timer-display {
@@ -154,8 +172,9 @@ h1 {
 .input-row {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   align-items: center;
+  flex-shrink: 0;
 }
 .input-row label {
   font-size: 0.9rem;
@@ -165,8 +184,8 @@ h1 {
 /* iOS：输入框字体必须 >=16px，否则聚焦时页面自动放大 */
 .input-row input, .input-row select {
   flex: 1;
-  min-height: 46px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 14px;
   border: 1px solid #dbe7e4;
   background: #ffffff;
@@ -181,12 +200,13 @@ h1 {
 .btn-row {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 10px;
+  flex-shrink: 0;
 }
 .btn {
   flex: 1;
-  min-height: 52px;
-  padding: 12px;
+  min-height: 48px;
+  padding: 10px;
   border-radius: 999px;
   border: none;
   font-family: 'ZCOOL KuaiLe', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -205,17 +225,24 @@ h1 {
 .section-title {
   font-size: 0.8rem;
   color: #8aa5a0;
-  margin: 20px 0 10px;
+  margin: 4px 0 6px;
   padding-bottom: 6px;
   border-bottom: 1px solid #e2ecea;
   letter-spacing: 0.15em;
+  flex-shrink: 0;
 }
 
-.history-list { list-style: none; }
+.history-list {
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .history-item {
   display: flex;
   align-items: center;
-  padding: 12px 0;
+  padding: 11px 0;
   border-bottom: 1px solid #eaf1ef;
   font-size: 0.9rem;
 }
@@ -257,8 +284,9 @@ h1 {
   height: 8px;
   background: #e2ecea;
   border-radius: 999px;
-  margin: 12px 0;
+  margin: 6px 0;
   overflow: hidden;
+  flex-shrink: 0;
 }
 .progress-fill {
   height: 100%;
@@ -269,18 +297,19 @@ h1 {
 
 .quick-btns {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
 }
 .quick-btn {
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 36px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid #dbe7e4;
   background: #ffffff;
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   cursor: pointer;
   transition: border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1), color 0.3s cubic-bezier(0.32, 0.72, 0, 1), transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -288,8 +317,8 @@ h1 {
 
 .note-input {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: 14px;
   border: 1px solid #dbe7e4;
   background: #ffffff;
@@ -297,7 +326,8 @@ h1 {
   font-size: 16px;
   outline: none;
   resize: none;
-  margin-top: 4px;
+  margin-top: 2px;
+  flex-shrink: 0;
   transition: border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .note-input:focus { border-color: #14b8a6; box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12); }
