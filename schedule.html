@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>儿童日程CHECK LIST</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#F97316',
+                        success: '#10B981',
+                        warning: '#FBBF24',
+                        info: '#60A5FA',
+                        light: '#F3F4F6',
+                        dark: '#1F2937'
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'PingFang SC', 'Arial', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            }
+            .btn-pop {
+                transition: all 0.2s ease;
+            }
+            .btn-pop:active {
+                transform: scale(0.95);
+            }
+            .page-transition {
+                transition: transform 0.5s ease, opacity 0.5s ease;
+            }
+            .page-enter {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            .page-enter-active {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            .task-icon {
+                transition: transform 0.3s ease;
+            }
+            .task-icon:active {
+                transform: scale(1.1);
+            }
+        }
+    </style>
+
+    <style>
+        /* iPhone 适配 */
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+        }
+        #app {
+            height: 100%;
+            height: 100dvh;
+        }
+        /* 安全区（刘海 + Home 指示条） */
+        .safe-top { padding-top: env(safe-area-inset-top); }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+        /* 触控目标不小于 40px */
+        button, .task-item {
+            min-height: 44px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* 任务列表内部滚动，页面本身不滚 */
+        .task-list {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div id="app" class="flex flex-col">
+        <!-- 任务页面容器 -->
+        <div id="task-container" class="flex-1 relative overflow-hidden">
+            <!-- 任务页面将通过JavaScript动态生成 -->
+        </div>
+
+        <!-- 完成页面 -->
+        <div id="completion-page" class="fixed inset-0 bg-success flex-col items-center justify-center z-50 hidden" style="display: none;">
+            <div class="text-center p-6 safe-top safe-bottom">
+                <div class="text-5xl mb-4">
+                    <i class="fa fa-trophy text-yellow-400 animate-bounce-slow"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-3">太棒了！</h2>
+                <p class="text-lg text-white mb-4">你已经完成了所有任务！</p>
+                <div id="stars-slot"></div>
+                <div class="bg-white rounded-lg p-4 mb-6 max-w-xs mx-auto">
+                    <p class="text-gray-800 text-base">完成时间: <span id="completion-time" class="font-bold"></span></p>
+                    <p class="text-gray-800 text-base">总共节省: <span id="total-saved-time" class="font-bold text-success"></span></p>
+                </div>
+                <button id="restart-btn" class="bg-white text-success font-bold py-3 px-6 rounded-full text-lg btn-pop shadow-lg">
+                    重新开始
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 任务数据
+        const scheduleTasks = [
+            {
+                id: 1,
+                title: "穿衣",
+                duration: 10, // 分钟
+                color: "#3B82F6", // 蓝色
+                icon: "fa-tshirt"
+            },
+            {
+                id: 2,
+                title: "英语故事和听力",
+                duration: 15,
+                color: "#10B981", // 绿色
+                icon: "fa-headphones"
+            },
+            {
+                id: 3,
+                title: "跳绳",
+                duration: 20,
+                color: "#F97316", // 橙色
+                icon: "fa-child"
+            },
+            {
+                id: 4,
+                title: "百词斩",
+                duration: 10,
+                color: "#8B5CF6", // 紫色
+                icon: "fa-book"
+            },
+            {
+                id: 5,
+                title: "不背单词",
+                duration: 5,
+                color: "#EC4899", // 粉色
+                icon: "fa-language"
+            },
+            {
+                id: 6,
+                title: "早餐/吃药",
+                duration: 10,
+                color: "#FBBF24", // 黄色
+                icon: "fa-cutlery"
+            },
+            {
+                id: 7,
+                title: "刷牙洗脸",
+                duration: 5,
+                color: "#60A5FA", // 浅蓝色
+                icon: "fa-smile-o"
+            },
+            {
+                id: 8,
+                title: "出门",
+                duration: 0,
+                color: "#10B981", // 绿色
+                icon: "fa-sign-out"
+            }
+        ];
+
+        // 应用启动时间（用于计算动态时间安排）
+        let appStartTime = null;
+
+        // 应用状态
+        let currentTaskIndex = 0;
+        let timerInterval = null;
+        let taskStartTime = null;
+        let savedTimes = JSON.parse(localStorage.getItem('savedTimes')) || {};
+        let completedTasks = JSON.parse(localStorage.getItem('completedTasks')) || [];
+
+        // DOM元素
+        const taskContainer = document.getElementById('task-container');
+        const completionPage = document.getElementById('completion-page');
+        const completionTimeEl = document.getElementById('completion-time');
+        const totalSavedTimeEl = document.getElementById('total-saved-time');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // 初始化应用
+        function initApp() {
+            // 检查是否有保存的当前任务
+            const savedTaskIndex = localStorage.getItem('currentTaskIndex');
+            if (savedTaskIndex !== null) {
+                currentTaskIndex = parseInt(savedTaskIndex);
+            }
+
+            // 显示开始页面
+            showStartPage();
+
+            // 添加事件监听器
+            restartBtn.addEventListener('click', restartApp);
+        }
+
+        // 恢复/初始化应用启动时间
+        function ensureAppStartTime() {
+            if (!(appStartTime instanceof Date)) {
+                const savedTime = localStorage.getItem('appStartTime');
+                appStartTime = savedTime ? new Date(parseInt(savedTime)) : new Date();
+                localStorage.setItem('appStartTime', appStartTime.getTime());
+            }
+        }
+
+        // 显示开始页面
+        function showStartPage() {
+            taskContainer.innerHTML = `
+                <div class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-blue-100 to-blue-200 p-6 safe-top safe-bottom">
+                    <div class="text-center mb-8">
+                        <h1 class="text-3xl font-bold text-gray-800 mb-3">儿童日程CHECK LIST</h1>
+                        <p class="text-base text-gray-600">准备好开始今天的任务了吗？</p>
+                    </div>
+                    <div class="w-32 h-32 rounded-full bg-white shadow-lg flex items-center justify-center mb-8">
+                        <i class="fa fa-clock-o text-5xl text-blue-500"></i>
+                    </div>
+                    <button id="start-btn" class="bg-blue-500 text-white font-bold py-3 px-10 rounded-full text-xl btn-pop shadow-lg">
+                        开始
+                    </button>
+                </div>
+            `;
+
+            // 添加开始按钮事件
+            const startBtn = document.getElementById('start-btn');
+            startBtn.addEventListener('click', () => {
+                // 重置状态
+                currentTaskIndex = 0;
+                savedTimes = {};
+                completedTasks = [];
+                appStartTime = null;
+
+                // 清除本地存储
+                localStorage.removeItem('currentTaskIndex');
+                localStorage.removeItem('savedTimes');
+                localStorage.removeItem('completedTasks');
+                localStorage.removeItem('appStartTime');
+                localStorage.removeItem('stars');
+
+                // 显示任务选择页面
+                showTaskSelectionPage();
+            });
+        }
+
+        // 显示任务选择页面
+        function showTaskSelectionPage() {
+            // 记录应用启动时间
+            ensureAppStartTime();
+
+            // 计算预计出门时间
+            const now = new Date();
+            let totalDuration = 0;
+            scheduleTasks.forEach(task => {
+                totalDuration += task.duration;
+            });
+
+            const estimatedLeaveTime = new Date(now.getTime() + totalDuration * 60 * 1000);
+            const leaveHours = estimatedLeaveTime.getHours().toString().padStart(2, '0');
+            const leaveMinutes = estimatedLeaveTime.getMinutes().toString().padStart(2, '0');
+
+            // 计算总节省时间
+            const totalSavedSeconds = Object.values(savedTimes).reduce((total, seconds) => total + seconds, 0);
+            const totalSavedText = totalSavedSeconds > 0 ? formatDuration(totalSavedSeconds) : '暂无';
+
+            // 生成任务列表HTML
+            let tasksHtml = '';
+            scheduleTasks.forEach((task, index) => {
+                const isCompleted = completedTasks.includes(task.id);
+                const isActive = index === currentTaskIndex;
+
+                // 计算任务的计划开始和结束时间（基于应用启动时间）
+                const taskPlanStart = calculateTaskTime(appStartTime, index, 0);
+                const taskPlanEnd = calculateTaskTime(appStartTime, index, task.duration);
+
+                const startHours = taskPlanStart.getHours().toString().padStart(2, '0');
+                const startMinutes = taskPlanStart.getMinutes().toString().padStart(2, '0');
+
+                // 获取任务的节省时间
+                const taskSavedTime = savedTimes[task.id] || 0;
+                const taskSavedText = taskSavedTime > 0 ?
+                    `<span class="text-green-600 text-xs whitespace-nowrap">省${formatDuration(taskSavedTime)}</span>` : '';
+
+                let statusBadge = '';
+                if (isCompleted) {
+                    statusBadge = '<span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">已完成</span>';
+                } else if (now > taskPlanEnd && task.duration > 0) {
+                    const overdueMinutes = Math.floor((now - taskPlanEnd) / (1000 * 60));
+                    statusBadge = `<span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">超时${overdueMinutes}分</span>`;
+                }
+
+                tasksHtml += `
+                    <div class="task-item mb-2 p-2.5 rounded-lg shadow-md bg-white transition-all duration-200 ${isActive ? 'ring-2 ring-blue-500' : ''}"
+                         data-task-id="${task.id}" data-task-index="${index}">
+                        <div class="flex items-center w-full">
+                            <div class="w-9 h-9 rounded-full flex items-center justify-center mr-2 shrink-0" style="background-color: ${task.color}20">
+                                <i class="fa ${task.icon} text-base" style="color: ${task.color}"></i>
+                            </div>
+                            <div class="flex-1 min-w-0 mr-2">
+                                <h3 class="font-bold text-sm truncate">${task.title}</h3>
+                                <div class="text-xs text-gray-500 whitespace-nowrap">
+                                    ${startHours}:${startMinutes} · ${task.duration}分钟
+                                    ${taskSavedText}
+                                </div>
+                            </div>
+                            <div class="shrink-0">
+                                ${statusBadge}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // 设置页面内容
+            taskContainer.innerHTML = `
+                <div class="absolute inset-0 bg-gray-50 flex flex-col safe-top safe-bottom">
+                    <div class="flex-1 flex flex-col p-2 min-h-0">
+                        <div class="bg-white rounded-lg shadow-md p-2 mb-2 shrink-0">
+                            <div class="flex justify-between items-center">
+                                <h2 class="text-base font-bold">任务清单</h2>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-600">当前</p>
+                                    <p class="font-bold text-sm" id="selection-current-time">${getCurrentTime()}</p>
+                                </div>
+                            </div>
+                            <div class="mt-1 grid grid-cols-2 gap-2">
+                                <div>
+                                    <p class="text-xs text-gray-600">预计出门</p>
+                                    <p class="font-bold text-sm">${leaveHours}:${leaveMinutes}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-600">已节省</p>
+                                    <p class="font-bold text-sm text-green-600">${totalSavedText}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="task-list flex-1 overflow-y-auto min-h-0">
+                            ${tasksHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 添加任务点击事件
+            const taskItems = taskContainer.querySelectorAll('.task-item');
+            taskItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const taskIndex = parseInt(item.dataset.taskIndex);
+                    currentTaskIndex = taskIndex;
+                    localStorage.setItem('currentTaskIndex', taskIndex);
+                    renderTask(taskIndex);
+                });
+            });
+
+            // 更新当前时间
+            updateSelectionCurrentTime();
+        }
+
+        // 更新选择页面的当前时间
+        function updateSelectionCurrentTime() {
+            const timeEl = document.getElementById('selection-current-time');
+            if (timeEl) {
+                timeEl.textContent = getCurrentTime();
+            }
+        }
+
+        // 渲染任务页面
+        function renderTask(index) {
+            if (index >= scheduleTasks.length) {
+                showCompletionPage();
+                return;
+            }
+
+            const task = scheduleTasks[index];
+            const taskElement = document.createElement('div');
+            taskElement.className = 'page-transition page-enter absolute inset-0 flex flex-col safe-top safe-bottom';
+            taskElement.style.backgroundColor = `${task.color}40`; // 40% 透明度的背景色
+
+            // 设置页面内容
+            taskElement.innerHTML = `
+                <div class="p-3 bg-white shadow-md shrink-0">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-lg font-bold text-gray-800">${task.title}</h1>
+                        <div class="text-base text-gray-600" id="current-time">${getCurrentTime()}</div>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-0.5">
+                        计划时长: ${task.duration}分钟
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-col items-center justify-center p-3 min-h-0">
+                    <div class="w-28 h-28 rounded-full bg-white shadow-lg flex items-center justify-center mb-3 shrink-0">
+                        <div class="text-3xl font-bold" style="color: ${task.color}" id="current-time-display">
+                            ${getCurrentTime()}
+                        </div>
+                    </div>
+
+                    <div class="text-center mb-3">
+                        <div class="text-sm text-gray-600 mb-0.5">剩余时间</div>
+                        <div class="text-4xl font-bold" id="countdown" style="color: ${task.color}">
+                            ${task.duration}:00
+                        </div>
+                        <div class="text-xl font-bold text-red-500 hidden" id="overtime">
+                            超时 00:00
+                        </div>
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <div class="text-sm text-gray-600 mb-0.5">预计出门</div>
+                        <div class="text-2xl font-bold text-gray-700" id="estimated-leave-time">--:--</div>
+                    </div>
+
+                    <button class="complete-btn bg-white font-bold py-3 px-10 rounded-full text-xl btn-pop shadow-lg"
+                            style="color: ${task.color}; border: 3px solid ${task.color}">
+                        ${task.title === '出门' ? '出门' : '完成'}
+                    </button>
+                </div>
+
+                <div class="p-3 bg-white shadow-inner shrink-0">
+                    <div class="flex justify-between items-center">
+                        <div class="text-xs text-gray-600">
+                            ${index + 1} / ${scheduleTasks.length}
+                        </div>
+                        <div class="text-xs text-gray-600" id="saved-time">
+                            ${savedTimes[task.id] ? `已节省: ${formatDuration(savedTimes[task.id])}` : ''}
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                        <div class="h-2 rounded-full" style="background-color: ${task.color}; width: ${(index / scheduleTasks.length) * 100}%"></div>
+                    </div>
+                </div>
+            `;
+
+            // 清空容器并添加新任务
+            taskContainer.innerHTML = '';
+            taskContainer.appendChild(taskElement);
+
+            // 触发进入动画
+            setTimeout(() => {
+                taskElement.classList.add('page-enter-active');
+            }, 10);
+
+            // 开始计时
+            startTimer(task);
+
+            // 添加完成按钮事件
+            const completeBtn = taskElement.querySelector('.complete-btn');
+            completeBtn.addEventListener('click', () => completeTask());
+
+            // 更新当前时间显示
+            updateCurrentTime();
+
+            // 语音提醒
+            speakTaskReminder(task);
+        }
+
+        // 开始计时器
+        function startTimer(task) {
+            // 清除之前的计时器
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            // 设置任务开始时间
+            taskStartTime = new Date();
+
+            // 记录应用启动时间
+            ensureAppStartTime();
+
+            // 设置任务结束时间为当前时间加上任务时长
+            const now = new Date();
+            const endTime = new Date(now.getTime() + task.duration * 60 * 1000);
+
+            // 初始化倒计时和预计出门时间
+            updateCountdown(endTime);
+            updateEstimatedLeaveTime();
+
+            // 设置计时器
+            timerInterval = setInterval(() => {
+                updateCountdown(endTime);
+                updateCurrentTime();
+                updateEstimatedLeaveTime();
+            }, 1000);
+        }
+
+        // 更新倒计时
+        function updateCountdown(endTime) {
+            const now = new Date();
+            const timeLeft = endTime - now;
+
+            const countdownEl = document.getElementById('countdown');
+            const overtimeEl = document.getElementById('overtime');
+            if (!countdownEl || !overtimeEl) return;
+
+            if (timeLeft > 0) {
+                // 显示剩余时间
+                const minutes = Math.floor(timeLeft / 60000);
+                const seconds = Math.floor((timeLeft % 60000) / 1000);
+                countdownEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                countdownEl.style.display = 'block';
+                overtimeEl.style.display = 'none';
+
+                // 时间少于5分钟时添加动画效果
+                if (minutes < 5 && minutes > 0) {
+                    countdownEl.classList.add('animate-pulse-fast');
+                } else if (minutes === 0 && seconds <= 10) {
+                    countdownEl.classList.add('animate-pulse-fast');
+                    countdownEl.style.color = '#EF4444'; // 红色
+                } else {
+                    countdownEl.classList.remove('animate-pulse-fast');
+                    // 恢复原来的颜色
+                    const task = scheduleTasks[currentTaskIndex];
+                    if (task) {
+                        countdownEl.style.color = task.color;
+                    }
+                }
+            } else {
+                // 显示超时时间
+                const overtimeMs = Math.abs(timeLeft);
+                const overtimeMinutes = Math.floor(overtimeMs / 60000);
+                const overtimeSeconds = Math.floor((overtimeMs % 60000) / 1000);
+                overtimeEl.textContent = `超时 ${overtimeMinutes.toString().padStart(2, '0')}:${overtimeSeconds.toString().padStart(2, '0')}`;
+                countdownEl.style.display = 'none';
+                overtimeEl.style.display = 'block';
+            }
+        }
+
+        // 更新当前时间
+        function updateCurrentTime() {
+            const currentTimeEl = document.getElementById('current-time');
+            if (currentTimeEl) {
+                currentTimeEl.textContent = getCurrentTime();
+            }
+
+            // 更新中央显示的时间
+            const currentTimeDisplayEl = document.getElementById('current-time-display');
+            if (currentTimeDisplayEl) {
+                currentTimeDisplayEl.textContent = getCurrentTime();
+            }
+        }
+
+        // 更新预计出门时间
+        function updateEstimatedLeaveTime() {
+            const now = new Date();
+            const leaveTimeEl = document.getElementById('estimated-leave-time');
+
+            if (leaveTimeEl) {
+                // 计算当前任务还需要的时间（剩余或超时）
+                const task = scheduleTasks[currentTaskIndex];
+                const taskEndTime = new Date(taskStartTime.getTime() + task.duration * 60 * 1000);
+                const currentTaskNeededMs = Math.abs(taskEndTime - now);
+                const currentTaskNeededMinutes = Math.ceil(currentTaskNeededMs / (60 * 1000));
+
+                // 计算所有未完成任务的总时长（分钟）
+                let remainingTasksMinutes = 0;
+                scheduleTasks.forEach((t, idx) => {
+                    // 跳过当前任务（因为已经单独计算）和已完成的任务
+                    if (idx !== currentTaskIndex && !completedTasks.includes(t.id)) {
+                        remainingTasksMinutes += t.duration;
+                    }
+                });
+
+                // 计算预计出门时间：当前时间 + 当前任务需要的时间 + 所有未完成任务总时长
+                const totalNeededMinutes = currentTaskNeededMinutes + remainingTasksMinutes;
+                const estimatedLeaveTime = new Date(now.getTime() + totalNeededMinutes * 60 * 1000);
+
+                const hours = estimatedLeaveTime.getHours().toString().padStart(2, '0');
+                const minutes = estimatedLeaveTime.getMinutes().toString().padStart(2, '0');
+
+                leaveTimeEl.textContent = `${hours}:${minutes}`;
+            }
+        }
+
+        // 获取当前时间
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // 格式化时长（秒 → "X分Y秒" 或 "Y秒"）
+        function formatDuration(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return minutes > 0 ? `${minutes}分${seconds}秒` : `${seconds}秒`;
+        }
+
+        // 完成任务
+        function completeTask() {
+            const task = scheduleTasks[currentTaskIndex];
+            const endTime = new Date();
+            const elapsedSeconds = Math.floor((endTime - taskStartTime) / 1000);
+            const plannedSeconds = task.duration * 60;
+            const savedSeconds = plannedSeconds - elapsedSeconds;
+
+            // 保存节省的时间
+            if (savedSeconds > 0) {
+                savedTimes[task.id] = savedSeconds;
+                localStorage.setItem('savedTimes', JSON.stringify(savedTimes));
+            }
+
+            // 标记任务为已完成
+            if (!completedTasks.includes(task.id)) {
+                completedTasks.push(task.id);
+                localStorage.setItem('completedTasks', JSON.stringify(completedTasks));
+            }
+
+            // 清除计时器
+            clearInterval(timerInterval);
+
+            // 播放完成动画
+            playCompletionAnimation(() => {
+                // 如果是出门任务，检查出门时间
+                if (task.title === '出门') {
+                    checkLeaveTime(endTime);
+                    // 显示完成页面
+                    showCompletionPage();
+                } else {
+                    // 返回任务选择页面
+                    showTaskSelectionPage();
+                }
+            });
+        }
+
+        // 检查出门时间并设置奖励星星
+        function checkLeaveTime(leaveTime) {
+            // 计算计划出门时间（基于应用启动时间）
+            const plannedLeaveTime = calculateTaskTime(appStartTime, scheduleTasks.length - 1, 0);
+
+            // 计算计划出门时间的7:40和7:45对应时间点
+            const plannedHours = plannedLeaveTime.getHours();
+            const plannedMinutes = plannedLeaveTime.getMinutes();
+
+            // 如果计划出门时间接近7:45（±15分钟），使用原有的7:40和7:45作为奖励时间点
+            if (plannedHours === 7 && plannedMinutes >= 30 && plannedMinutes <= 60) {
+                const sevenForty = new Date();
+                sevenForty.setHours(7, 40, 0, 0);
+
+                const sevenFortyFive = new Date();
+                sevenFortyFive.setHours(7, 45, 0, 0);
+
+                // 设置星星数量
+                if (leaveTime <= sevenForty) {
+                    localStorage.setItem('stars', '5');
+                } else if (leaveTime <= sevenFortyFive) {
+                    localStorage.setItem('stars', '3');
+                } else {
+                    localStorage.setItem('stars', '0');
+                }
+            } else {
+                // 否则，基于实际计划出门时间计算奖励时间点
+                // 提前5分钟或更多：5颗星
+                // 提前0-5分钟：3颗星
+                // 超时：0颗星
+                const fiveMinutesEarly = new Date(plannedLeaveTime.getTime() - 5 * 60 * 1000);
+
+                if (leaveTime <= fiveMinutesEarly) {
+                    localStorage.setItem('stars', '5');
+                } else if (leaveTime <= plannedLeaveTime) {
+                    localStorage.setItem('stars', '3');
+                } else {
+                    localStorage.setItem('stars', '0');
+                }
+            }
+        }
+
+        // 计算任务的时间（开始或结束）
+        function calculateTaskTime(startTime, taskIndex, additionalMinutes = 0) {
+            const resultTime = new Date(startTime.getTime());
+            let totalMinutes = 0;
+
+            // 累加前面所有任务的时长
+            for (let i = 0; i < taskIndex; i++) {
+                totalMinutes += scheduleTasks[i].duration;
+            }
+
+            // 添加当前任务的额外分钟数（用于计算结束时间）
+            totalMinutes += additionalMinutes;
+
+            // 设置时间
+            resultTime.setMinutes(resultTime.getMinutes() + totalMinutes);
+
+            return resultTime;
+        }
+
+        // 播放完成动画
+        function playCompletionAnimation(callback) {
+            const completeBtn = document.querySelector('.complete-btn');
+            if (completeBtn) {
+                completeBtn.innerHTML = '<i class="fa fa-check mr-2"></i>完成!';
+                completeBtn.style.backgroundColor = '#10B981';
+                completeBtn.style.color = '#FFFFFF';
+                completeBtn.style.borderColor = '#10B981';
+                completeBtn.disabled = true;
+
+                // 添加弹跳动画
+                completeBtn.classList.add('animate-bounce-slow');
+
+                // 延迟后执行回调
+                setTimeout(callback, 1500);
+            } else {
+                callback();
+            }
+        }
+
+        // 显示完成页面
+        function showCompletionPage() {
+            // 计算总节省时间
+            const totalSavedSeconds = Object.values(savedTimes).reduce((total, seconds) => total + seconds, 0);
+
+            // 获取星星数量
+            const stars = parseInt(localStorage.getItem('stars') || '0');
+
+            // 设置完成时间和总节省时间
+            const now = new Date();
+            const currentTimeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            completionTimeEl.textContent = currentTimeString;
+            totalSavedTimeEl.textContent = formatDuration(totalSavedSeconds);
+
+            // 显示星星奖励（先清空，防止重复插入）
+            const starsSlot = document.getElementById('stars-slot');
+            starsSlot.innerHTML = '';
+            if (stars > 0) {
+                let starsHtml = '<p class="text-2xl text-white mb-4">恭喜你赢得了' + stars + '个小星星！</p><div class="mb-6">';
+                for (let i = 0; i < stars; i++) {
+                    starsHtml += '<i class="fa fa-star text-yellow-400 text-4xl mx-1 animate-bounce-slow"></i>';
+                }
+                starsHtml += '</div>';
+                starsSlot.innerHTML = starsHtml;
+            }
+
+            // 显示完成页面
+            completionPage.style.display = 'flex';
+            completionPage.classList.remove('hidden');
+
+            // 播放完成音效和语音
+            let message = `太棒了！你已经完成了所有任务，总共节省了${formatDuration(totalSavedSeconds)}！`;
+            if (stars > 0) {
+                message += `恭喜你赢得了${stars}个小星星！`;
+            }
+            speakMessage(message);
+        }
+
+        // 语音提醒任务
+        function speakTaskReminder(task) {
+            const message = `现在开始${task.title}，计划时长${task.duration}分钟，请按时完成！`;
+            speakMessage(message);
+        }
+
+        // 语音合成
+        function speakMessage(message) {
+            if ('speechSynthesis' in window) {
+                // 停止之前的语音
+                window.speechSynthesis.cancel();
+
+                // 创建新的语音
+                const speech = new SpeechSynthesisUtterance(message);
+                speech.lang = 'zh-CN';
+                speech.rate = 0.9; // 稍微放慢语速
+                speech.pitch = 1.2; // 提高音调，更适合儿童
+
+                // 播放语音
+                window.speechSynthesis.speak(speech);
+            }
+        }
+
+        // 重新开始应用
+        function restartApp() {
+            // 重置状态
+            currentTaskIndex = 0;
+            savedTimes = {};
+            completedTasks = [];
+            appStartTime = null;
+
+            // 清除本地存储
+            localStorage.removeItem('currentTaskIndex');
+            localStorage.removeItem('savedTimes');
+            localStorage.removeItem('completedTasks');
+            localStorage.removeItem('appStartTime');
+            localStorage.removeItem('stars');
+
+            // 隐藏完成页面
+            completionPage.style.display = 'none';
+            completionPage.classList.add('hidden');
+
+            // 显示开始页面
+            showStartPage();
+        }
+
+        // 更新当前时间的定时器
+        setInterval(() => {
+            updateCurrentTime();
+            updateSelectionCurrentTime();
+        }, 1000);
+
+        // 防止手机息屏
+        function preventSleep() {
+            // 使用Wake Lock API（如果支持，iOS 16.4+ 支持）
+            if ('wakeLock' in navigator) {
+                let wakeLock = null;
+
+                const requestWakeLock = async () => {
+                    try {
+                        // 先释放之前的锁
+                        if (wakeLock) {
+                            await wakeLock.release();
+                        }
+
+                        // 请求新的锁
+                        wakeLock = await navigator.wakeLock.request('screen');
+
+                        // 监听锁释放事件
+                        wakeLock.addEventListener('release', () => {
+                            // 尝试重新获取锁
+                            setTimeout(requestWakeLock, 1000);
+                        });
+                    } catch (err) {
+                        // Wake Lock 请求失败（如低电量模式），忽略
+                    }
+                };
+
+                // 初始请求
+                requestWakeLock();
+
+                // 定期重新请求Wake Lock（每30秒）
+                setInterval(() => {
+                    if (document.visibilityState === 'visible') {
+                        requestWakeLock();
+                    }
+                }, 30000);
+
+                // 监听页面可见性变化
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        requestWakeLock();
+                    }
+                });
+
+                // 监听用户交互，确保在用户操作后重新获取锁
+                document.addEventListener('click', requestWakeLock);
+                document.addEventListener('touchstart', requestWakeLock);
+            }
+        }
+
+        // 初始化应用
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+
+            // 延迟一秒启动防息屏功能，确保页面完全加载
+            setTimeout(preventSleep, 1000);
+        });
+    </script>
+</body>
+</html>
