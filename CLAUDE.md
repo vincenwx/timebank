@@ -6,6 +6,8 @@
 
 - 数据存 localStorage，键 `timeBank_v2` / `timeBankTimer_v2`；重置数据 = 升键版本号，不写删数据逻辑
 - 桌面 PIN 键 `kidsDesktopPinHash`，存 SHA-256 散列（djb2 兜底）；家长中心充/扣时间必须维护 `maxLevel` 只升不降；iframe 已加载时用 `w.state = w.loadState()` 就地同步
+- 日程自定义键 `scheduleTasksCustom_v1`：「出门」必须锁定末项（duration 0，星星/出门逻辑依赖它）；家长中心改完把 `loadedFrames.schedule` 置 false 让 iframe 下次重载；日程母版 V25 与 `schedule.html`、desktop.html 的 `SCHED_DEFAULTS` 三处默认任务表必须同步改
+- Font Awesome 限用 4.7.0 真实存在的图标（`fa-tshirt` 不存在，曾致「穿衣」图标空白，已改 `fa-male`）；上新图标前先 grep CDN CSS 验证
 - 每页一屏显示不滚动：`100dvh` + flex 纵向布局，按 375×667（iPhone SE）与 414×896（iPhone 11）验证；列表内部滚动
 - 输入框字体 16px（防 iOS 聚焦放大）；触控目标 ≥40px；适配 safe-area
 - 用户输入（备注）渲染前必须 `escapeHtml`；禁用原生 alert/confirm，用内置弹窗
