@@ -130,14 +130,14 @@
     </div>
 
     <script>
-        // 任务数据
-        const scheduleTasks = [
+        // 任务数据（内置默认）；家长可在虚拟桌面「家长中心 → 日程设置」自定义
+        const DEFAULT_TASKS = [
             {
                 id: 1,
                 title: "穿衣",
                 duration: 10, // 分钟
                 color: "#3B82F6", // 蓝色
-                icon: "fa-tshirt"
+                icon: "fa-male"
             },
             {
                 id: 2,
@@ -189,6 +189,32 @@
                 icon: "fa-sign-out"
             }
         ];
+
+        const SCHEDULE_CUSTOM_KEY = 'scheduleTasksCustom_v1';
+
+        // 读取家长自定义日程；缺省或校验失败时回退内置默认
+        function loadScheduleTasks() {
+            try {
+                var raw = JSON.parse(localStorage.getItem(SCHEDULE_CUSTOM_KEY));
+                if (Array.isArray(raw) && raw.length >= 1 && raw.length <= 20) {
+                    var ok = raw.every(function(t) {
+                        return t && typeof t.id === 'number' &&
+                            typeof t.title === 'string' && t.title.length >= 1 && t.title.length <= 12 &&
+                            Number.isInteger(t.duration) && t.duration >= 0 && t.duration <= 120 &&
+                            typeof t.color === 'string' && typeof t.icon === 'string';
+                    });
+                    // 「出门」必须锁定在最后一项（星星奖励/出门时间逻辑依赖它）
+                    var last = raw[raw.length - 1];
+                    if (ok && last.title === '出门' && last.duration === 0) {
+                        return raw;
+                    }
+                }
+            } catch(e) {}
+            return DEFAULT_TASKS;
+        }
+
+        // 任务数据
+        const scheduleTasks = loadScheduleTasks();
 
         // 应用启动时间（用于计算动态时间安排）
         let appStartTime = null;

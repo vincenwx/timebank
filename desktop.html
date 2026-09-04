@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="儿童桌面">
 <meta name="theme-color" content="#67b8e0">
 <link rel="apple-touch-icon" href="desktop-icon.png">
+<link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
 <title>儿童桌面</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -375,6 +376,111 @@ body {
 .modal-btn:active { transform: scale(0.94); }
 .modal-btn.ghost { background: #e7efed; color: #475569; }
 .modal-btn.danger { background: #e11d48; color: #ffffff; }
+
+/* ---------- 日程设置 ---------- */
+.sched-row {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e2ecea;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  min-height: 52px;
+}
+.sched-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+.sched-info { flex: 1; min-width: 0; }
+.sched-info .t { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sched-info .d { font-size: 0.75rem; color: #8aa5a0; margin-top: 1px; }
+.sched-row .arrow { color: #b6c8c4; font-size: 1.1rem; }
+.sched-row.locked { background: #f4f8f7; }
+.sched-row.locked .lock { color: #9db3af; font-size: 0.85rem; }
+
+/* 编辑面板 */
+#sched-edit .modal-box {
+  max-width: 340px;
+  text-align: left;
+  max-height: 86vh;
+  max-height: 86dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#sched-edit .modal-title { text-align: center; margin-bottom: 14px; }
+.se-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid #dbe7e4;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 16px; /* 防 iOS 聚焦放大 */
+  outline: none;
+  margin-bottom: 4px;
+}
+.se-input:focus { border-color: #14b8a6; box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12); }
+.se-label { font-size: 0.78rem; color: #8aa5a0; letter-spacing: 0.1em; margin: 12px 2px 8px; }
+.se-dur-row { display: flex; align-items: center; gap: 10px; }
+.se-dur-row .step {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #dbe7e4;
+  background: #ffffff;
+  font-size: 1.3rem;
+  color: #0d9488;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s;
+}
+.se-dur-row .step:active { transform: scale(0.9); }
+.se-dur-row .val {
+  flex: 1;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e293b;
+  font-variant-numeric: tabular-nums;
+}
+.se-quick { margin-top: 8px; }
+.se-quick .chip { min-height: 38px; font-size: 0.88rem; font-weight: 600; color: #64748b; }
+.se-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ic-opt {
+  height: 52px;
+  border-radius: 12px;
+  border: 2px solid #e2ecea;
+  background: #ffffff;
+  font-size: 1.15rem;
+  color: #475569;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.ic-opt:active { transform: scale(0.92); }
+.ic-opt.sel { border-color: #14b8a6; color: #0d9488; background: #f0fdfa; }
+.se-colors { display: flex; gap: 10px; flex-wrap: wrap; }
+.c-opt {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.c-opt:active { transform: scale(0.9); }
+.c-opt.sel { border-color: #1e293b; }
+.se-ops { display: flex; gap: 8px; margin-top: 16px; }
+.se-ops .modal-btn { min-height: 42px; font-size: 0.9rem; }
+#se-done { width: 100%; margin-top: 10px; background: #14b8a6; color: #ffffff; }
 </style>
 </head>
 <body>
@@ -472,6 +578,11 @@ body {
       <button class="cell" id="cell-change-pin">修改密码<span class="arrow">›</span></button>
     </div>
 
+    <div class="section-label">应用设置</div>
+    <div class="cell-list">
+      <button class="cell" id="cell-schedule">日程设置<span class="arrow">›</span></button>
+    </div>
+
     <div class="section-label">数据</div>
     <div class="cell-list">
       <button class="cell danger" id="cell-reset">重置所有数据<span class="arrow">›</span></button>
@@ -483,6 +594,57 @@ body {
 </div>
 
 <div id="toast"></div>
+
+<!-- 日程设置 -->
+<div class="view" id="view-sched">
+  <div class="parent-nav">
+    <button class="back-btn" id="btn-back-sched"><span class="chev">‹</span>家长中心</button>
+    <div class="parent-nav-title">日程设置</div>
+  </div>
+  <div class="parent-body">
+    <div id="sched-list"></div>
+    <div class="cell-list" style="margin-top:6px">
+      <button class="cell" id="sched-add"><span style="color:#0d9488">＋ 添加项目</span><span class="arrow">›</span></button>
+    </div>
+    <div class="cell-list" style="margin-top:14px">
+      <button class="cell danger" id="sched-reset">恢复默认日程<span class="arrow">›</span></button>
+    </div>
+    <div class="risk-note">
+      「出门」是固定的收尾项，不可修改。改动立即生效，孩子下次点「开始」时按新日程执行。
+    </div>
+  </div>
+</div>
+
+<!-- 日程项目编辑面板 -->
+<div class="modal-overlay" id="sched-edit">
+  <div class="modal-box">
+    <div class="modal-title">编辑项目</div>
+    <input id="se-title" class="se-input" maxlength="12" placeholder="项目名称">
+    <div class="se-label">计划时长</div>
+    <div class="se-dur-row">
+      <button class="step" id="se-minus">−</button>
+      <span class="val" id="se-dur">10 分钟</span>
+      <button class="step" id="se-plus">＋</button>
+    </div>
+    <div class="chip-row se-quick">
+      <button class="chip" data-dur="5">5</button>
+      <button class="chip" data-dur="10">10</button>
+      <button class="chip" data-dur="15">15</button>
+      <button class="chip" data-dur="20">20</button>
+      <button class="chip" data-dur="30">30</button>
+    </div>
+    <div class="se-label">图标</div>
+    <div class="se-icons" id="se-icons"></div>
+    <div class="se-label">配色</div>
+    <div class="se-colors" id="se-colors"></div>
+    <div class="se-ops">
+      <button class="modal-btn ghost" id="se-up">上移</button>
+      <button class="modal-btn ghost" id="se-down">下移</button>
+      <button class="modal-btn danger" id="se-del">删除</button>
+    </div>
+    <button class="modal-btn" id="se-done">完成</button>
+  </div>
+</div>
 
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal-box">
@@ -514,7 +676,8 @@ var views = {
   desktop: document.getElementById('view-desktop'),
   app: document.getElementById('view-app'),
   pin: document.getElementById('view-pin'),
-  parent: document.getElementById('view-parent')
+  parent: document.getElementById('view-parent'),
+  sched: document.getElementById('view-sched')
 };
 
 function showView(name) {
@@ -801,18 +964,242 @@ document.getElementById('cell-change-pin').addEventListener('click', function() 
   openPin('changeOld');
 });
 
-/* ---------- 重置所有数据 ---------- */
-document.getElementById('cell-reset').addEventListener('click', function() {
-  document.getElementById('modal-title').textContent = '重置所有数据？';
-  document.getElementById('modal-msg').textContent = '时间银行余额、全部记录、日程进度和密码都会被清除，恢复到第一次使用的状态。此操作无法撤销。';
+/* ---------- 确认弹窗（pendingConfirm 模式，各功能复用） ---------- */
+var pendingConfirm = null;
+function askConfirm(title, msg, onConfirm) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').textContent = msg;
+  pendingConfirm = onConfirm;
   document.getElementById('modal-overlay').classList.add('show');
-});
+}
 document.getElementById('modal-cancel').addEventListener('click', function() {
+  pendingConfirm = null;
   document.getElementById('modal-overlay').classList.remove('show');
 });
 document.getElementById('modal-confirm').addEventListener('click', function() {
-  try { localStorage.clear(); } catch(e) {}
-  location.reload();
+  var fn = pendingConfirm;
+  pendingConfirm = null;
+  document.getElementById('modal-overlay').classList.remove('show');
+  if (fn) fn();
+});
+
+/* ---------- 重置所有数据 ---------- */
+document.getElementById('cell-reset').addEventListener('click', function() {
+  askConfirm('重置所有数据？', '时间银行余额、全部记录、日程进度、日程自定义和密码都会被清除，恢复到第一次使用的状态。此操作无法撤销。', function() {
+    try { localStorage.clear(); } catch(e) {}
+    location.reload();
+  });
+});
+
+/* ---------- 日程设置 ---------- */
+var SCHEDULE_CUSTOM_KEY = 'scheduleTasksCustom_v1';
+
+// 预设图标/配色：取自日程现有 8 个项目的视觉体系（另加一档中性灰供新项目）
+var SCHED_ICONS = ['fa-male', 'fa-headphones', 'fa-child', 'fa-book', 'fa-language', 'fa-cutlery', 'fa-smile-o', 'fa-sign-out'];
+var SCHED_COLORS = ['#3B82F6', '#10B981', '#F97316', '#8B5CF6', '#EC4899', '#FBBF24', '#60A5FA', '#94A3B8'];
+
+// 内置默认日程（与日程 App 内 DEFAULT_TASKS 保持一致）
+var SCHED_DEFAULTS = [
+  { id: 1, title: '穿衣', duration: 10, color: '#3B82F6', icon: 'fa-male' },
+  { id: 2, title: '英语故事和听力', duration: 15, color: '#10B981', icon: 'fa-headphones' },
+  { id: 3, title: '跳绳', duration: 20, color: '#F97316', icon: 'fa-child' },
+  { id: 4, title: '百词斩', duration: 10, color: '#8B5CF6', icon: 'fa-book' },
+  { id: 5, title: '不背单词', duration: 5, color: '#EC4899', icon: 'fa-language' },
+  { id: 6, title: '早餐/吃药', duration: 10, color: '#FBBF24', icon: 'fa-cutlery' },
+  { id: 7, title: '刷牙洗脸', duration: 5, color: '#60A5FA', icon: 'fa-smile-o' },
+  { id: 8, title: '出门', duration: 0, color: '#10B981', icon: 'fa-sign-out' }
+];
+
+var schedTasks = [];    // 编辑中的工作副本
+var editingIdx = -1;    // 正在编辑的项目下标
+
+function loadSchedTasks() {
+  try {
+    var raw = JSON.parse(localStorage.getItem(SCHEDULE_CUSTOM_KEY));
+    if (Array.isArray(raw) && raw.length >= 1 && raw.length <= 20) {
+      var last = raw[raw.length - 1];
+      if (last && last.title === '出门' && last.duration === 0) {
+        return raw.map(function(t) { return { id: t.id, title: t.title, duration: t.duration, color: t.color, icon: t.icon }; });
+      }
+    }
+  } catch(e) {}
+  return SCHED_DEFAULTS.map(function(t) { return { id: t.id, title: t.title, duration: t.duration, color: t.color, icon: t.icon }; });
+}
+
+function saveSchedTasks() {
+  try { localStorage.setItem(SCHEDULE_CUSTOM_KEY, JSON.stringify(schedTasks)); } catch(e) {}
+  // 日程 iframe 若已加载，标记失效，下次打开时重新加载新配置
+  loadedFrames.schedule = false;
+}
+
+function renderSchedList() {
+  var box = document.getElementById('sched-list');
+  var html = '';
+  schedTasks.forEach(function(t, i) {
+    var isLast = (i === schedTasks.length - 1);
+    html += '<div class="sched-row' + (isLast ? ' locked' : '') + '" data-idx="' + i + '">' +
+      '<div class="sched-ic" style="background:' + t.color + '20;color:' + t.color + '"><i class="fa ' + t.icon + '"></i></div>' +
+      '<div class="sched-info"><div class="t">' + escapeHtml(t.title) + '</div><div class="d">' + (t.duration > 0 ? t.duration + ' 分钟' : '收尾项') + '</div></div>' +
+      (isLast ? '<span class="lock">🔒 固定</span>' : '<span class="arrow">›</span>') +
+    '</div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('.sched-row:not(.locked)').forEach(function(row) {
+    row.addEventListener('click', function() {
+      openSchedEditor(parseInt(row.dataset.idx, 10));
+    });
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+document.getElementById('cell-schedule').addEventListener('click', function() {
+  schedTasks = loadSchedTasks();
+  renderSchedList();
+  showView('sched');
+});
+document.getElementById('btn-back-sched').addEventListener('click', function() {
+  openParent();
+});
+
+/* ----- 编辑面板 ----- */
+function openSchedEditor(idx) {
+  editingIdx = idx;
+  var t = schedTasks[idx];
+  document.getElementById('se-title').value = t.title;
+  renderSeDur();
+  renderSeIcons();
+  renderSeColors();
+  document.getElementById('sched-edit').classList.add('show');
+}
+function closeSchedEditor() {
+  editingIdx = -1;
+  document.getElementById('sched-edit').classList.remove('show');
+}
+
+function renderSeDur() {
+  document.getElementById('se-dur').textContent = schedTasks[editingIdx].duration + ' 分钟';
+}
+function renderSeIcons() {
+  var box = document.getElementById('se-icons');
+  box.innerHTML = SCHED_ICONS.map(function(ic) {
+    return '<button class="ic-opt' + (schedTasks[editingIdx].icon === ic ? ' sel' : '') + '" data-icon="' + ic + '"><i class="fa ' + ic + '"></i></button>';
+  }).join('');
+}
+function renderSeColors() {
+  var box = document.getElementById('se-colors');
+  box.innerHTML = SCHED_COLORS.map(function(c) {
+    return '<button class="c-opt' + (schedTasks[editingIdx].color === c ? ' sel' : '') + '" data-color="' + c + '" style="background:' + c + '"></button>';
+  }).join('');
+}
+
+document.getElementById('se-minus').addEventListener('click', function() {
+  var t = schedTasks[editingIdx];
+  t.duration = Math.max(1, t.duration - 1);
+  renderSeDur();
+});
+document.getElementById('se-plus').addEventListener('click', function() {
+  var t = schedTasks[editingIdx];
+  t.duration = Math.min(120, t.duration + 1);
+  renderSeDur();
+});
+document.querySelectorAll('.se-quick .chip').forEach(function(el) {
+  el.addEventListener('click', function() {
+    schedTasks[editingIdx].duration = parseInt(el.dataset.dur, 10);
+    renderSeDur();
+  });
+});
+document.getElementById('se-icons').addEventListener('click', function(e) {
+  var btn = e.target.closest('.ic-opt');
+  if (!btn) return;
+  schedTasks[editingIdx].icon = btn.dataset.icon;
+  renderSeIcons();
+});
+document.getElementById('se-colors').addEventListener('click', function(e) {
+  var btn = e.target.closest('.c-opt');
+  if (!btn) return;
+  schedTasks[editingIdx].color = btn.dataset.color;
+  renderSeColors();
+});
+
+document.getElementById('se-up').addEventListener('click', function() {
+  var i = editingIdx;
+  if (i <= 0) return;
+  var tmp = schedTasks[i - 1];
+  schedTasks[i - 1] = schedTasks[i];
+  schedTasks[i] = tmp;
+  saveSchedTasks();
+  closeSchedEditor();
+  renderSchedList();
+  toast('已上移');
+});
+document.getElementById('se-down').addEventListener('click', function() {
+  var i = editingIdx;
+  // 不能把项目移到「出门」之后
+  if (i < 0 || i >= schedTasks.length - 2) return;
+  var tmp = schedTasks[i + 1];
+  schedTasks[i + 1] = schedTasks[i];
+  schedTasks[i] = tmp;
+  saveSchedTasks();
+  closeSchedEditor();
+  renderSchedList();
+  toast('已下移');
+});
+document.getElementById('se-del').addEventListener('click', function() {
+  var t = schedTasks[editingIdx];
+  askConfirm('删除「' + t.title + '」？', '删除后孩子的日程里将不再出现这一项。', function() {
+    schedTasks.splice(editingIdx, 1);
+    saveSchedTasks();
+    closeSchedEditor();
+    renderSchedList();
+    toast('已删除');
+  });
+});
+document.getElementById('se-done').addEventListener('click', function() {
+  var t = schedTasks[editingIdx];
+  var title = document.getElementById('se-title').value.trim();
+  if (!title) {
+    toast('名称不能为空');
+    return;
+  }
+  t.title = title.slice(0, 12);
+  saveSchedTasks();
+  closeSchedEditor();
+  renderSchedList();
+  toast('已保存');
+});
+
+/* ----- 添加 / 恢复默认 ----- */
+document.getElementById('sched-add').addEventListener('click', function() {
+  if (schedTasks.length >= 20) {
+    toast('最多 20 个项目');
+    return;
+  }
+  var maxId = schedTasks.reduce(function(m, t) { return Math.max(m, t.id); }, 0);
+  // 插入到「出门」之前
+  schedTasks.splice(schedTasks.length - 1, 0, {
+    id: maxId + 1,
+    title: '新项目',
+    duration: 10,
+    color: '#94A3B8',
+    icon: 'fa-book'
+  });
+  saveSchedTasks();
+  renderSchedList();
+  openSchedEditor(schedTasks.length - 2);
+});
+document.getElementById('sched-reset').addEventListener('click', function() {
+  askConfirm('恢复默认日程？', '你将失去对日程做的全部自定义，恢复到内置的 8 个项目。', function() {
+    try { localStorage.removeItem(SCHEDULE_CUSTOM_KEY); } catch(e) {}
+    schedTasks = loadSchedTasks();
+    loadedFrames.schedule = false;
+    renderSchedList();
+    toast('已恢复默认日程');
+  });
 });
 
 /* ---------- 启动 ---------- */
