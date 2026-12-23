@@ -7,231 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="时间银行">
-<meta name="theme-color" content="#f2f7f5">
+<meta name="theme-color" content="#faf9f5">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.loli.net">
-<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
-<link href="https://fonts.loli.net/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <title>时间银行</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  background: #f2f7f5;
-  color: #334155;
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
-  overscroll-behavior-y: none;
-}
-/* 展示字体：中文用站酷快乐体（标题/按钮），数字用 Baloo 2（圆润几何） */
-.font-display { font-family: 'ZCOOL KuaiLe', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
-.app {
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.content {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: calc(8px + env(safe-area-inset-top)) 16px calc(82px + env(safe-area-inset-bottom));
-}
-
-h1 {
-  font-family: 'ZCOOL KuaiLe', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  text-align: center;
-  font-size: 1.45rem;
-  letter-spacing: 0.1em;
-  margin: 2px 0 10px;
-  background: linear-gradient(135deg, #14b8a6, #38bdf8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.balance-card {
-  background: #ffffff;
-  border: 1px solid #e2ecea;
-  border-radius: 20px;
-  padding: 12px 20px;
-  text-align: center;
-  margin-bottom: 10px;
-  box-shadow: 0 12px 32px rgba(20, 184, 166, 0.10), inset 0 1px 0 #ffffff;
-  flex-shrink: 0;
-}
-.balance-label { font-size: 0.8rem; color: #7c9490; margin-bottom: 2px; letter-spacing: 0.15em; }
-.balance-value {
-  display: inline-block;
-  font-family: 'Baloo 2', -apple-system, 'PingFang SC', sans-serif;
-  font-size: 2.5rem;
-  line-height: 1.15;
-  font-weight: 800;
-  color: #0d9488;
-  font-variant-numeric: tabular-nums;
-}
-.balance-value.bump { animation: bump 0.5s cubic-bezier(0.32, 0.72, 0, 1); }
-@keyframes bump {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.14); }
-  100% { transform: scale(1); }
-}
-.balance-unit { font-size: 0.9rem; color: #7c9490; margin-left: 4px; }
-.balance-sub { font-size: 0.78rem; color: #9db3af; margin-top: 2px; }
-
-/* 底部标签栏（iPhone 拇指可达） */
-.tabbar {
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
-  z-index: 50;
-  display: flex;
-  background: rgba(255, 255, 255, 0.94);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid #e2ecea;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-}
-.tabbar-inner {
-  display: flex;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  gap: 4px;
-}
-.tab {
-  flex: 1;
-  min-height: 50px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border-radius: 14px;
-  cursor: pointer;
-  font-family: 'ZCOOL KuaiLe', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  color: #8aa5a0;
-  border: none;
-  background: transparent;
-  transition: background 0.35s cubic-bezier(0.32, 0.72, 0, 1), color 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.tab .tab-icon {
-  font-size: 1.25rem;
-  line-height: 1;
-  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.tab.active { background: #d9f2ee; color: #0f766e; }
-.tab.active .tab-icon { transform: scale(1.18); }
-
-.panel { display: none; }
-.panel.active {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  animation: rise 0.45s cubic-bezier(0.32, 0.72, 0, 1) both;
-}
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.timer-display {
-  font-family: 'Baloo 2', -apple-system, 'PingFang SC', sans-serif;
-  text-align: center;
-  font-size: 3.4rem;
-  line-height: 1.1;
-  font-weight: 800;
-  margin: 10px 0 2px;
-  font-variant-numeric: tabular-nums;
-  color: #1e293b;
-}
-.timer-hint {
-  text-align: center;
-  font-size: 0.82rem;
-  color: #8aa5a0;
-  margin-bottom: 10px;
-  min-height: 1.2em;
-}
-.timer-running .timer-display {
-  color: #0d9488;
-  animation: breathe 2.4s ease-in-out infinite;
-}
-@keyframes breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.72; }
-}
-
-.input-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-  align-items: center;
-  flex-shrink: 0;
-}
-.input-row label {
-  font-size: 0.9rem;
-  color: #64748b;
-  min-width: 60px;
-}
-/* iOS：输入框字体必须 >=16px，否则聚焦时页面自动放大 */
-.input-row input, .input-row select {
-  flex: 1;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  border: 1px solid #dbe7e4;
-  background: #ffffff;
-  color: #1e293b;
-  font-size: 16px;
-  outline: none;
-  transition: border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.input-row input:focus { border-color: #14b8a6; box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12); }
-.input-row input:disabled { opacity: 0.5; }
-
-.btn-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  flex-shrink: 0;
-}
-.btn {
-  flex: 1;
-  min-height: 48px;
-  padding: 10px;
-  border-radius: 999px;
-  border: none;
-  font-family: 'ZCOOL KuaiLe', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s, box-shadow 0.3s;
-}
-.btn:active:not(:disabled) { transform: scale(0.94); }
-.btn:disabled { opacity: 0.4; box-shadow: none; }
-.btn-primary { background: #14b8a6; color: #fff; box-shadow: 0 8px 20px rgba(20, 184, 166, 0.28); }
-.btn-success { background: #22c55e; color: #fff; box-shadow: 0 8px 20px rgba(34, 197, 94, 0.26); }
-.btn-ghost { background: #e7efed; color: #475569; }
-.btn-withdraw { background: #fbbf24; color: #713f12; box-shadow: 0 8px 20px rgba(251, 191, 36, 0.30); }
-
-.section-title {
-  font-size: 0.8rem;
-  color: #8aa5a0;
-  margin: 4px 0 6px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #e2ecea;
-  letter-spacing: 0.15em;
-  flex-shrink: 0;
-}
-
 .history-list {
   list-style: none;
   flex: 1;
@@ -271,69 +51,6 @@ h1 {
 }
 .history-amount.positive { color: #16a34a; }
 .history-amount.negative { color: #d97706; }
-
-.empty-state {
-  text-align: center;
-  color: #a3b8b4;
-  padding: 30px 0;
-  font-size: 0.9rem;
-}
-
-.progress-bar {
-  width: 100%;
-  height: 8px;
-  background: #e2ecea;
-  border-radius: 999px;
-  margin: 6px 0;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #14b8a6, #38bdf8);
-  border-radius: 999px;
-  transition: width 1s linear;
-}
-
-.quick-btns {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-  flex-shrink: 0;
-}
-.quick-btn {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid #dbe7e4;
-  background: #ffffff;
-  color: #64748b;
-  font-size: 0.82rem;
-  cursor: pointer;
-  transition: border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1), color 0.3s cubic-bezier(0.32, 0.72, 0, 1), transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.quick-btn:active { border-color: #14b8a6; color: #0d9488; transform: scale(0.94); }
-.quick-btn.quick-clear { color: #e11d48; border-color: #fecdd3; background: #fff5f6; }
-.quick-btn.quick-clear:active { border-color: #e11d48; color: #be123c; }
-
-.note-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 14px;
-  border-radius: 14px;
-  border: 1px solid #dbe7e4;
-  background: #ffffff;
-  color: #1e293b;
-  font-size: 16px;
-  outline: none;
-  resize: none;
-  margin-top: 2px;
-  flex-shrink: 0;
-  transition: border-color 0.3s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.3s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.note-input:focus { border-color: #14b8a6; box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.12); }
-
 .modal-overlay {
   display: none;
   position: fixed;
@@ -390,49 +107,98 @@ h1 {
 .modal-close:active { transform: scale(0.94); }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-</style>
-</head>
-<body>
-<div class="app">
-  <div class="content">
-    <h1>时间银行</h1>
+/* 晨光窗台 · shared mobile layout */
+:root{--ink:#253d49;--muted:#536771;--paper:#faf9f5;--line:#dcdedb;--blue:#304e5f;--action:#467972;--muted-blue:#eaf0f3;--green:#246650;--clock:#d6ebe4;--gap:clamp(14px,2vh,18px);--side:clamp(16px,6.28vw,26px);--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);font:16px/1.5 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;height:100%;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}button,input{font:inherit}button{cursor:pointer;color:inherit;border:0;min-height:44px;background:transparent;padding:0;touch-action:manipulation}button:active:not(:disabled){opacity:.78}button:focus-visible,summary:focus-visible{outline:3px solid #c18537;outline-offset:2px}
+[hidden]{display:none!important}svg{flex:none;display:block}
+.serif,.hero-title{font:650 clamp(25px,7vw,31px)/1.34 "Noto Serif SC","Songti SC","STSong",serif}
+.row,.between,.center,.primary,.nav,.label-clock{display:flex;align-items:center;gap:10px}.between,.nav{justify-content:space-between}.center,.primary{justify-content:center}
+.small,small{font-size:14px;color:var(--muted)}.num,.now,.stats strong{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.primary{width:100%;min-height:clamp(48px,6.7vh,59px);background:var(--action);color:white;border-radius:13px;font-size:18px;font-weight:600;letter-spacing:.5px;gap:12px}
+.shell{width:100%;max-width:490px;margin:0 auto;min-height:0;height:100%;padding:calc(var(--top) + var(--home-pad)) var(--side) calc(var(--bottom) + 12px);overflow-y:auto;overscroll-behavior:contain}
+:root{--home-pad:clamp(12px,2.8vh,25px);--photo-limit:calc((100dvh - var(--top) - var(--bottom)) * .442)}
+.cat-page{max-width:min(490px,calc(var(--photo-limit) + 2 * var(--side)))}
+.cat-picture{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;border-radius:14px;margin:var(--gap) 0 0}
+.time-band{display:flex;flex-shrink:0;align-items:center;justify-content:space-between;padding:clamp(11px,2.05vh,19px) clamp(13px,4.35vw,18px);background:var(--clock);color:#163d3c;border-radius:16px;min-height:clamp(96px,14.3vh,128px);container-type:inline-size}
+.now-box{text-align:left;flex:1;min-width:0}.label-clock{font:550 15px/20px "PingFang SC","Noto Sans SC",sans-serif;letter-spacing:1px;gap:8px;color:#794619}
+.now{display:block;font-size:clamp(42px,15vw,64px);font-size:clamp(36px,19.6cqw,64px);line-height:1.03;letter-spacing:-2px;margin-top:3px;white-space:nowrap;font-weight:650}
+.clock-info{border-left:1px solid #abcac1;padding-left:clamp(10px,4cqw,17px);flex:0 0 43%;text-align:left;min-width:0}
+.hello{font-size:clamp(16px,6.6cqw,22px);white-space:nowrap;letter-spacing:0}.today{margin-top:7px;font-size:clamp(11px,4cqw,13px);color:#395d5b;white-space:nowrap}
+.arrive{font-size:14px;line-height:1.3;color:#345753}.arrive b{font-size:clamp(20px,8.5cqw,28px);line-height:1.14;display:block;color:#163d3c;letter-spacing:-.5px}.goal{color:#395d5b;font-size:13px}.ahead{font-size:14px;font-weight:600;color:#16604c}.late{color:#913f1c}
+.pill{border-radius:7px;background:#e3ede5;color:var(--green);font:550 14px/1.5 "PingFang SC","Noto Sans SC",sans-serif;padding:6px 10px}
+.stats{display:flex;text-align:center;align-items:start;justify-content:space-around;padding:clamp(12px,2.3vh,22px) 0;border-block:1px solid var(--line);margin:clamp(14px,2.6vh,26px) 0}
+.stats>div{flex:1}.stats>div+div{border-left:1px solid var(--line)}.stats strong{display:block;font-size:clamp(21px,6.5vw,28px);letter-spacing:-.8px;line-height:1.2}.stats small{display:block;margin-top:6px}
+.nav{height:clamp(48px,7.3vh,65px);flex-shrink:0;font-size:17px;font-weight:550}.nav button{min-width:44px;display:flex;align-items:center;gap:3px}.nav svg{color:var(--blue)}.nav button:last-child{justify-content:flex-end}
+@media(max-height:755px){:root{--gap:12px;--home-pad:13px}.time-band{padding-block:11px;min-height:97px}.now{font-size:min(18cqw,54px)}.stats{padding:12px 0;margin:14px 0}.hero-title{font-size:24px}.primary{min-height:48px}.today{margin-top:4px}}
+@media(max-width:365px){:root{--side:16px}.small,small{font-size:13px}.clock-info{padding-left:9px}.ahead,.goal{font-size:12px}.label-clock{font-size:14px}.hello{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
-    <div class="balance-card">
-      <div class="balance-label">账户余额</div>
-      <div><span class="balance-value" id="balance">0</span><span class="balance-unit">分钟</span></div>
-      <div class="balance-sub" id="balanceHours">≈ 0 小时 0 分钟</div>
+.shell{padding-top:var(--top)}.nav{justify-content:center}.clock-info strong{font-size:clamp(27px,10cqw,38px);line-height:1.3;margin-right:3px;overflow-wrap:anywhere}.clock-info{font-size:14px}.clock-info small{color:#395d5b;font-size:11px;display:block}
+.tabbar{margin:clamp(14px,2.7vh,24px) 0 clamp(16px,3vh,28px);padding:5px;background:#e9edeb;border-radius:12px;display:flex}.tab{flex:1;font-weight:600;color:var(--muted)}.tab.active{background:white;border-radius:8px;color:var(--ink)}.panel:not(.active){display:none}
+.quick-btns,.more-plans{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 0}.quick-btn,.note-input,#withdrawMinutes{background:white;border:1px solid #d3dde1;border-radius:10px;padding:0 3px;font-size:17px;font-weight:600;min-height:clamp(44px,5.6vh,50px)}.quick-btn.selected{color:white;background:var(--action)}.more-plans .quick-btn,#panel-withdraw .quick-btn{font-size:14px}.plan-actions{justify-content:center;font-size:14px;color:var(--muted)}.plan-actions button{min-width:54px}.plan-input,.timer-display{display:flex;justify-content:center;align-items:baseline;color:#3c6274;font-size:clamp(46px,7vh,64px);font-weight:600;font-variant-numeric:tabular-nums;margin:clamp(10px,2vh,18px) 0 clamp(16px,3vh,26px)}
+#planMinutes{font-size:inherit;font-weight:600;background:transparent;color:inherit;text-align:center;width:2em;border:0;appearance:textfield;min-width:0;line-height:1.35}#planMinutes::-webkit-inner-spin-button{appearance:none}.plan-input label{font-size:20px}.note-input{padding:12px 15px;width:100%;font-size:16px;font-weight:400;height:clamp(48px,6.5vh,59px);color:var(--ink)}.input-row{display:flex;align-items:center;gap:10px;margin-bottom:15px}#withdrawMinutes{width:100px;text-align:center}#panel-withdraw .note-input{margin-top:22px}
+.btn-row{display:flex;gap:10px;margin:clamp(16px,3.3vh,30px) 0 16px}.btn{flex:1;min-height:clamp(48px,6.7vh,59px);background:var(--action);color:white;font-size:18px;border-radius:12px;font-weight:600}.btn-ghost{background:var(--muted-blue);color:var(--blue)}.btn:disabled,#panel-timer:has(#btnFinish:disabled) :is(.timer-display,.progress-bar),#panel-timer:has(#planMinutes:disabled) :is(.plan-input,.plan-actions,.quick-btns,.more-plans,.plan-heading){display:none}.progress-bar{height:6px;border-radius:5px;overflow:hidden;background:#dfe6e9;margin-top:20px}.progress-fill{height:100%;background:var(--blue)}.timer-hint{text-align:center;font-size:14px;color:var(--muted)}.history-list{padding:0;list-style:none}.history-time{color:var(--muted)}.history-amount{font-family:inherit}.modal-close{background:var(--blue)}.modal-title{font-family:inherit;color:var(--ink)}.modal-emoji{display:none}.modal-box{border-radius:16px}.modal-msg{color:var(--muted)}.section-title{font-weight:600}
+@media(max-height:755px){.tabbar{margin:14px 0;padding:3px}.plan-input{margin:3px 0 15px}.btn-row{margin:15px 0 12px}}
+
+@media(max-height:615px){
+  :root{--home-pad:8px;--gap:8px}
+  .shell{padding-bottom:calc(6px + var(--bottom))}
+  .time-band{padding-block:7px;min-height:81px}
+  .clock-info{padding-left:8px}.today{font-size:10px}
+  .hello{font-size:15px}.label-clock{font-size:13px}
+}
+#balance.bump{animation:balance-change .28s ease-out;display:inline-block}
+@keyframes balance-change{50%{transform:scale(1.07)}}
+</style></head><body>
+<main class="shell">
+  <div class="nav" id="bank-heading">时间银行</div>
+<header class="time-band">
+    <div class="now-box"><div class="label-clock"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg> 当前时间</div><time class="now" id="bank-time"></time></div>
+    <div class="clock-info">可用时间<div><strong class="num" id="balance">0</strong>分钟</div><small id="balanceHours"></small></div>
+</header>
+  <nav class="tabbar">
+    <button class="tab active" data-tab="timer">计时存入</button>
+    <button class="tab" data-tab="withdraw">支取</button>
+    <button class="tab" data-tab="history">记录</button>
+  </nav>
+  <div class="panel active" id="panel-timer">
+    <div class="between plan-heading"><h3>计划用多久？</h3>
+      <button class="row small" onclick="document.getElementById('planMinutes').select();document.getElementById('planMinutes').focus()">自定义 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="quick-btns">
+      <button class="quick-btn" data-plan="5" onclick="setPlan(5)">5</button>
+      <button class="quick-btn" data-plan="10" onclick="setPlan(10)">10</button>
+      <button class="quick-btn" data-plan="15" onclick="setPlan(15)">15</button>
+      <button class="quick-btn" data-plan="20" onclick="setPlan(20)">20</button>
+      <button class="quick-btn" data-plan="30" onclick="setPlan(30)">30</button>
+
     </div>
-
-    <div class="panel active" id="panel-timer">
-      <div class="input-row">
-        <label>计划时长</label>
-        <input type="number" id="planMinutes" min="1" max="480" placeholder="分钟" inputmode="numeric" pattern="[0-9]*">
-        <span style="color:#64748b">分钟</span>
-      </div>
-      <div class="quick-btns">
+    <div class="plan-actions row">点按可累加
+      <button onclick="document.getElementById('extra-plans').toggleAttribute('hidden')">更多</button>
+      <button onclick="clearMinutes('planMinutes')">清零</button>
+    </div>
+    <div class="more-plans" id="extra-plans" hidden>
         <button class="quick-btn" onclick="setPlan(1)">1分钟</button>
         <button class="quick-btn" onclick="setPlan(2)">2分钟</button>
         <button class="quick-btn" onclick="setPlan(3)">3分钟</button>
-        <button class="quick-btn" onclick="setPlan(5)">5分钟</button>
-        <button class="quick-btn" onclick="setPlan(10)">10分钟</button>
-        <button class="quick-btn" onclick="setPlan(15)">15分钟</button>
-        <button class="quick-btn" onclick="setPlan(20)">20分钟</button>
         <button class="quick-btn" onclick="setPlan(25)">25分钟</button>
-        <button class="quick-btn" onclick="setPlan(30)">30分钟</button>
         <button class="quick-btn" onclick="setPlan(45)">45分钟</button>
         <button class="quick-btn" onclick="setPlan(60)">60分钟</button>
         <button class="quick-btn" onclick="setPlan(90)">90分钟</button>
-        <button class="quick-btn quick-clear" onclick="clearMinutes('planMinutes')">清零</button>
-      </div>
-      <input class="note-input" id="timerNote" placeholder="在做什么？（可选）">
+
+    </div>
+    <div class="plan-input"><input type="number" id="planMinutes" min="1" max="480" placeholder="0" inputmode="numeric" aria-label="计划分钟数"><label for="planMinutes">分钟</label></div>
       <div class="timer-display" id="timerDisplay">00:00</div>
-      <div class="timer-hint" id="timerHint">点时间片可累加，提前完成点「存入」省下时间</div>
+      <input class="note-input" id="timerNote" placeholder="在做什么？（可选）">
       <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       <div class="btn-row">
-        <button class="btn btn-primary" id="btnStart" onclick="startTimer()">开始</button>
+        <button class="btn btn-primary" id="btnStart" onclick="startTimer()">开始计时</button>
         <button class="btn btn-ghost" id="btnPause" onclick="pauseTimer()" disabled>暂停</button>
-        <button class="btn btn-success" id="btnFinish" onclick="finishTimer()" disabled>💰 存入</button>
+        <button class="btn btn-success" id="btnFinish" onclick="finishTimer()" disabled>存入</button>
       </div>
+
+    <div class="timer-hint" id="timerHint">提前完成，点「存入」就能存下剩余时间。</div>
     </div>
 
     <div class="panel" id="panel-withdraw">
@@ -465,16 +231,7 @@ h1 {
         <li class="empty-state">暂无记录</li>
       </ul>
     </div>
-  </div>
-
-  <nav class="tabbar">
-    <div class="tabbar-inner">
-      <button class="tab active" data-tab="timer"><span class="tab-icon">⏱️</span>计时器</button>
-      <button class="tab" data-tab="withdraw"><span class="tab-icon">🎁</span>支取</button>
-      <button class="tab" data-tab="history"><span class="tab-icon">📒</span>记录</button>
-    </div>
-  </nav>
-
+</main>
   <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <div class="modal-emoji" id="modalEmoji"></div>
@@ -483,7 +240,6 @@ h1 {
       <button class="modal-close" id="modalCloseBtn" onclick="closeModal()">存起来！</button>
     </div>
   </div>
-</div>
 
 <script>
 var STORAGE_KEY = 'timeBank_v2'; // v2：正式上线清零，预存60分钟
@@ -548,63 +304,69 @@ function showError(msg) {
 }
 
 /* ---------- 状态 ---------- */
+function validBank(s) {
+  return s && Number.isSafeInteger(s.balance) && s.balance >= 0 &&
+    Array.isArray(s.records) && s.records.every(function(r) {
+      return r && Number.isSafeInteger(r.minutes) && r.minutes >= 0;
+    });
+}
 function loadState() {
   try {
-    var s = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (s && typeof s.balance === 'number') {
-      if (!Array.isArray(s.records)) s.records = [];
-      // maxLevel：已达成的最高里程碑档位，防止支取后再存入重复庆祝
-      if (typeof s.maxLevel !== 'number') s.maxLevel = Math.floor(s.balance / 10);
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return {
+      balance: 60, records: [{ type: 'deposit', minutes: 60, note: '开户赠送 🎁', time: Date.now() }], maxLevel: 6
+    };
+    var s = JSON.parse(raw);
+    if (validBank(s)) {
+      if (!Number.isSafeInteger(s.maxLevel)) s.maxLevel = Math.floor(s.balance / 10);
       return s;
     }
   } catch(e) {}
-  // 正式开户：预存 60 分钟启动资金
-  return {
-    balance: 60,
-    records: [{ type: 'deposit', minutes: 60, note: '开户赠送 🎁', time: Date.now() }],
-    maxLevel: 6
-  };
-}
-
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  return null;
 }
 
 function updateBalanceUI() {
   var bv = document.getElementById('balance');
+  if (!state) {
+    bv.textContent = '—';
+    document.getElementById('balanceHours').textContent = '账本异常，已保留原记录，暂停记账';
+    return;
+  }
   bv.textContent = state.balance;
   var h = Math.floor(state.balance / 60);
   var m = state.balance % 60;
-  document.getElementById('balanceHours').textContent = '≈ ' + h + ' 小时 ' + m + ' 分钟';
+  document.getElementById('balanceHours').textContent = '≈ ' + h + ' 小时 ' + m + ' 分钟' + (state.carrySeconds ? ' · 另存 ' + state.carrySeconds + ' 秒' : '');
   // 余额变化时的弹跳微交互
   bv.classList.remove('bump');
   void bv.offsetWidth;
   bv.classList.add('bump');
 }
 
-function addRecord(type, minutes, note) {
-  if (type === 'withdraw') {
-    state.balance -= minutes;
-  } else {
-    state.balance += minutes;
+function addRecord(type, minutes, note, carrySeconds) {
+  var next = loadState();
+  if (!next) { showError('账本异常，原记录已保留，请让家长检查'); return false; }
+  if (!Number.isSafeInteger(minutes) || minutes < 0) return false;
+  if (type === 'withdraw' && minutes > next.balance) {
+    showError('余额不足，当前只有 ' + next.balance + ' 分钟');
+    return false;
   }
-
-  state.records.unshift({
-    type: type,
-    minutes: minutes,
-    note: note || '',
-    time: Date.now()
-  });
-  if (state.records.length > 200) state.records.length = 200;
-  saveState();
+  next.balance += type === 'withdraw' ? -minutes : minutes;
+  if (type === 'timer') next.carrySeconds = carrySeconds;
+  if (minutes > 0) {
+    next.records.unshift({ type: type, minutes: minutes, note: note || '', time: Date.now() });
+    if (next.records.length > 200) next.records.length = 200;
+  }
+  var newLevel = Math.floor(next.balance / 10);
+  var celebrate = type !== 'withdraw' && newLevel > next.maxLevel;
+  if (celebrate) next.maxLevel = newLevel;
+  try {
+    if (!validBank(next)) throw new Error('invalid bank');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch(e) { showError('保存失败，请检查可用空间后重试'); return false; }
+  state = next;
   updateBalanceUI();
   renderHistory();
-
-  if (type !== 'withdraw') {
-    var newLevel = Math.floor(state.balance / 10);
-    if (newLevel > state.maxLevel) {
-      state.maxLevel = newLevel;
-      saveState();
+  if (celebrate) {
       setTimeout(function() {
         var mData = {
           emoji: randomPick(milestoneEmojis),
@@ -617,8 +379,8 @@ function addRecord(type, minutes, note) {
           showModal(mData.emoji, mData.title, mData.msg, true);
         }
       }, 600);
-    }
   }
+  return true;
 }
 
 /* ---------- 标签切换 ---------- */
@@ -689,10 +451,7 @@ var timerPlanMs = 0;
 
 function persistTimer() {
   try {
-    if (timerState === 'idle' && timerElapsed === 0) {
-      localStorage.removeItem(TIMER_KEY);
-      return;
-    }
+    if (timerState === 'idle') return;
     localStorage.setItem(TIMER_KEY, JSON.stringify({
       timerState: timerState,
       timerStartTime: timerStartTime,
@@ -700,7 +459,9 @@ function persistTimer() {
       timerPlanMs: timerPlanMs,
       note: document.getElementById('timerNote').value
     }));
-  } catch(e) {}
+  } catch(e) {
+    document.getElementById('timerHint').textContent = '计时未能保存，请先不要离开此页';
+  }
 }
 
 function restoreTimer() {
@@ -708,12 +469,28 @@ function restoreTimer() {
   try { s = JSON.parse(localStorage.getItem(TIMER_KEY)); } catch(e) {}
   if (!s || !s.timerPlanMs) return;
 
-  // 冷启动一律清零遗留计时，不续上次的倒计时
-  localStorage.removeItem(TIMER_KEY);
-  var elapsed = (s.timerElapsed || 0) + (s.timerState === 'running' ? Date.now() - s.timerStartTime : 0);
-  if (s.timerState === 'running' && elapsed >= s.timerPlanMs) {
-    // 离开期间时间到：提醒一声（界面保持清零状态）
-    showModal('⏰', '时间到！', '计划时间已经结束啦。<br>下次提前完成记得点「存入」哦！', false);
+  if (!['running','paused'].includes(s.timerState) || !Number.isFinite(s.timerStartTime) ||
+      !Number.isFinite(s.timerElapsed) || s.timerElapsed < 0 ||
+      !Number.isFinite(s.timerPlanMs) || s.timerPlanMs <= 0 || s.timerPlanMs > MAX_MINUTES * 60000) return;
+  timerPlanMs = s.timerPlanMs;
+  timerElapsed = s.timerElapsed;
+  timerStartTime = Math.min(Date.now(), s.timerStartTime);
+  timerState = s.timerState;
+  document.getElementById('planMinutes').value = timerPlanMs / 60000;
+  document.getElementById('timerNote').value = s.note || '';
+  updateTimerUI();
+  if (timerState === 'idle') return;
+  var running = timerState === 'running';
+  document.getElementById('planMinutes').disabled = true;
+  document.getElementById('btnStart').textContent = '继续';
+  document.getElementById('btnStart').disabled = running;
+  document.getElementById('btnPause').disabled = !running;
+  document.getElementById('btnFinish').disabled = false;
+  document.getElementById('timerHint').textContent = running ? '计时进行中…' : '已暂停';
+  if (running) {
+    document.getElementById('panel-timer').classList.add('timer-running');
+    timerInterval = setInterval(tickTimer, 1000);
+    requestWakeLock();
   }
 }
 
@@ -738,7 +515,11 @@ function setPlan(min) {
 
 function startTimer() {
   var planMin = parseInt(document.getElementById('planMinutes').value, 10);
-  if (!planMin || planMin < 1) return;
+  if (!planMin || planMin < 1) {
+    document.getElementById('timerHint').textContent='请先选择或输入计划分钟数';
+    document.getElementById('planMinutes').focus();
+    return;
+  }
   if (planMin > MAX_MINUTES) {
     planMin = MAX_MINUTES;
     document.getElementById('planMinutes').value = MAX_MINUTES;
@@ -751,7 +532,6 @@ function startTimer() {
   }
   timerStartTime = Date.now();
   timerState = 'running';
-  persistTimer();
   updateTimerUI();
   clearInterval(timerInterval);
   timerInterval = setInterval(tickTimer, 1000);
@@ -762,13 +542,17 @@ function startTimer() {
   document.getElementById('planMinutes').disabled = true;
   document.getElementById('panel-timer').classList.add('timer-running');
   document.getElementById('timerHint').textContent = '计时进行中…';
+  persistTimer();
   requestWakeLock();
 }
 
 function pauseTimer() {
   if (timerState !== 'running') return;
-  timerElapsed += Date.now() - timerStartTime;
+  updateTimerUI();
+  if (timerState !== 'running') return;
+  timerElapsed += Math.max(0, Date.now() - timerStartTime);
   timerState = 'paused';
+  document.getElementById('timerHint').textContent = '已暂停';
   clearInterval(timerInterval);
   persistTimer();
   releaseWakeLock();
@@ -810,36 +594,33 @@ function updateTimerUI() {
 }
 
 function finishTimer() {
-  if (timerState === 'idle' && timerElapsed === 0) return;
-  var elapsed = timerElapsed + (timerState === 'running' ? Date.now() - timerStartTime : 0);
-  var elapsedMin = Math.ceil(elapsed / 60000);
-  var planMin = Math.round(timerPlanMs / 60000);
-  var savedMs = Math.max(0, timerPlanMs - elapsed);
-  var saved = Math.ceil(savedMs / 60000);
-
-  clearInterval(timerInterval);
-  timerState = 'idle';
-  localStorage.removeItem(TIMER_KEY);
-  releaseWakeLock();
-
-  if (saved > 0) {
+  if (timerState === 'idle') return;
+  var elapsed = timerElapsed + (timerState === 'running' ? Math.max(0, Date.now() - timerStartTime) : 0);
+  var seconds = Math.floor(Math.max(0, timerPlanMs - elapsed) / 1000);
+  if (seconds > 0) {
+    var bank = loadState();
+    if (!bank) { showError('账本异常，请让家长检查'); return; }
+    var carry = bank.carrySeconds;
+    if (!Number.isInteger(carry) || carry < 0 || carry >= 60) carry = 0;
+    var minutes = Math.floor((seconds + carry) / 60);
+    var left = (seconds + carry) % 60;
     var note = document.getElementById('timerNote').value.trim() ||
-      ('计划' + planMin + '分钟，实际' + elapsedMin + '分钟');
-    addRecord('timer', saved, note);
-    document.getElementById('timerHint').textContent =
-      '节省 ' + saved + ' 分钟已存入时间银行！';
+      ('计划' + timerPlanMs / 60000 + '分钟，本次省下' + seconds + '秒');
+    if (!addRecord('timer', minutes, note, left)) return;
+    var result = minutes ? '已存入 ' + minutes + ' 分钟' +
+      (left ? '，余 ' + left + ' 秒留到下次' : '') :
+      '已攒下 ' + left + ' 秒，满 60 秒存入 1 分钟';
+    document.getElementById('timerHint').textContent = result;
     playChime();
-    showModal(
-      randomPick(finishEmojis),
-      randomPick(finishTitles),
-      '你省下了 <strong>' + saved + ' 分钟</strong>！<br>' + randomPick(finishMsgs),
-      false
-    );
+    showModal(randomPick(finishEmojis), randomPick(finishTitles), result, false, '知道了');
   } else {
     document.getElementById('timerHint').textContent = '按时完成，继续加油！';
-    saveState();
   }
-
+  clearInterval(timerInterval);
+  timerState = 'idle';
+  timerElapsed = 0;
+  localStorage.removeItem(TIMER_KEY);
+  releaseWakeLock();
   resetTimerUI();
   document.getElementById('panel-timer').classList.remove('timer-running');
   document.getElementById('timerNote').value = '';
@@ -847,7 +628,7 @@ function finishTimer() {
 }
 
 function resetTimerUI() {
-  document.getElementById('btnStart').textContent = '开始';
+  document.getElementById('btnStart').textContent = '开始计时';
   document.getElementById('btnStart').disabled = false;
   document.getElementById('btnPause').disabled = true;
   document.getElementById('btnFinish').disabled = true;
@@ -862,12 +643,8 @@ function setWithdraw(min) {
 function doWithdraw() {
   var min = parseInt(document.getElementById('withdrawMinutes').value, 10);
   if (!min || min < 1) return;
-  if (min > state.balance) {
-    showError('余额不足！当前余额 <strong>' + state.balance + ' 分钟</strong>');
-    return;
-  }
   var note = document.getElementById('withdrawNote').value.trim();
-  addRecord('withdraw', min, note);
+  if (!addRecord('withdraw', min, note)) return;
   document.getElementById('withdrawMinutes').value = '';
   document.getElementById('withdrawNote').value = '';
 }
@@ -875,6 +652,7 @@ function doWithdraw() {
 /* ---------- 记录 ---------- */
 function renderHistory() {
   var list = document.getElementById('historyList');
+  if (!state) { list.textContent = '账本异常，已保留原记录'; return; }
   if (state.records.length === 0) {
     list.innerHTML = '<li class="empty-state">暂无记录</li>';
     return;
@@ -910,7 +688,28 @@ document.addEventListener('visibilitychange', function() {
   }
 });
 window.addEventListener('pagehide', persistTimer);
+document.getElementById('timerNote').addEventListener('input', persistTimer);
 
+
+window.addEventListener('message',function(event){
+  if (self!==top && event.source===parent && event.data==='refresh-balance'){
+    state=loadState();
+    updateBalanceUI();
+    renderHistory();
+  }
+});
+function bankTime(){
+  document.getElementById('bank-time').textContent=new Date().toTimeString().slice(0,5);
+}
+function highlightPlan(){
+  const value=document.getElementById('planMinutes').value;
+  document.querySelectorAll('[data-plan]').forEach(b=>b.classList.toggle('selected',b.dataset.plan===value));
+}
+document.getElementById('bank-heading').hidden=self!==top;
+document.getElementById('planMinutes').addEventListener('input',highlightPlan);
+document.getElementById('panel-timer').addEventListener('click',highlightPlan);
+bankTime();
+setInterval(bankTime,1000);
 /* ---------- 初始化 ---------- */
 updateBalanceUI();
 restoreTimer();
